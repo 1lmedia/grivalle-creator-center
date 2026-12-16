@@ -163,6 +163,15 @@
   .burst { position: fixed; left: 50%; top: 118px; width: 0; height: 0; z-index: 55; pointer-events: none; }
   .burst i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px;
     clip-path: polygon(50% 0%, 62% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 38% 35%); }
+
+  /* Tutorial */
+  .tut-visual { background: var(--blue-soft); border: 3px solid #c9dbff; border-radius: 20px; padding: 24px 12px; display: grid; place-items: center; margin-bottom: 16px; }
+  .tut-visual svg { width: 190px; max-width: 82%; height: auto; display: block; }
+  .tut-line { font-size: 19px; font-weight: 700; line-height: 1.5; text-align: center; color: var(--ink); }
+  /* Full script on one screen */
+  .sblock { background: #fff; border: 3px solid var(--card-line); border-left: 10px solid var(--blue); border-radius: 16px;
+    padding: 13px 15px; margin-bottom: 10px; font-size: 18px; line-height: 1.55; font-weight: 600; color: var(--ink);
+    box-shadow: 0 4px 0 rgba(238,225,194,.8); }
 </style>
 </head>
 <body>
@@ -184,6 +193,48 @@
   <div class="fase" id="faseLabel">Fase 1 de 7</div>
   <div class="dots" id="dots"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
 
+  <!-- TUTORIAL 1 -->
+  <section class="screen" id="t1">
+    <div class="card">
+      <div class="lvl"><div class="num">?</div><div><h2>COMO FUNCIONA</h2><p>Rapidinho, em 3 telas.</p></div></div>
+      <div class="tut-visual">
+        <svg viewBox="0 0 200 130"><rect x="10" y="10" width="180" height="110" rx="16" fill="#16324f"/><circle cx="100" cy="58" r="24" fill="#58cc02"/><path d="M92 44 L118 58 L92 72 Z" fill="#fff"/><rect x="26" y="98" width="148" height="8" rx="4" fill="#3d5a78"/><rect x="26" y="98" width="60" height="8" rx="4" fill="#ffc800"/></svg>
+      </div>
+      <p class="tut-line">Você vai assistir ao vídeo de referência e copiar o roteiro dele.</p>
+    </div>
+    <div class="stack">
+      <button class="btn" onclick="go('t2')">Continuar</button>
+    </div>
+  </section>
+
+  <!-- TUTORIAL 2 -->
+  <section class="screen" id="t2">
+    <div class="card">
+      <div class="lvl"><div class="num">?</div><div><h2>COMO FUNCIONA</h2><p>Tela 2 de 3.</p></div></div>
+      <div class="tut-visual">
+        <svg viewBox="0 0 200 130"><rect x="65" y="6" width="70" height="118" rx="12" fill="#16324f"/><rect x="73" y="18" width="54" height="82" rx="6" fill="#fff"/><rect x="81" y="28" width="38" height="6" rx="3" fill="#7c8aa0"/><rect x="81" y="42" width="38" height="6" rx="3" fill="#7c8aa0"/><rect x="81" y="56" width="26" height="6" rx="3" fill="#2f6bff"/><rect x="81" y="70" width="38" height="6" rx="3" fill="#7c8aa0"/><circle cx="100" cy="110" r="7" fill="#ea2b2b"/></svg>
+      </div>
+      <p class="tut-line">Vai gravar no CapCut ou no Edits, com o teleprompter do próprio app.</p>
+    </div>
+    <div class="stack">
+      <button class="btn" onclick="go('t3')">Continuar</button>
+    </div>
+  </section>
+
+  <!-- TUTORIAL 3 -->
+  <section class="screen" id="t3">
+    <div class="card">
+      <div class="lvl"><div class="num">?</div><div><h2>COMO FUNCIONA</h2><p>Tela 3 de 3.</p></div></div>
+      <div class="tut-visual">
+        <svg viewBox="0 0 200 130"><rect x="30" y="48" width="110" height="68" rx="12" fill="#2f6bff"/><rect x="52" y="26" width="110" height="68" rx="12" fill="#58cc02" opacity="0.92"/><circle cx="160" cy="104" r="17" fill="#ffc800"/><path d="M160 114 V94 M151 102 L160 93 L169 102" stroke="#16324f" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <p class="tut-line">Vai colocar o vídeo do produto por cima, pegar seu link e publicar.</p>
+    </div>
+    <div class="stack">
+      <button class="btn green" onclick="go('s1')">Começar a missão</button>
+    </div>
+  </section>
+
   <!-- FASE 1 -->
   <section class="screen" id="s1">
     <div class="card">
@@ -192,11 +243,9 @@
       <p class="oneline">É só copiar o jeito dele: abrir, mostrar e ler o rótulo.</p>
     </div>
     <div class="stack">
-      <button class="btn green" onclick="complete(1)">Já assisti</button>
-      <button class="btn next" id="next1" disabled onclick="go('s2')">Próxima fase</button>
+      <button class="btn green" onclick="complete(1, 's2')">Já assisti, continuar</button>
     </div>
   </section>
-
 
   <!-- FASE 2 -->
   <section class="screen" id="s2">
@@ -209,120 +258,56 @@
       </div>
     </div>
     <div class="stack">
-      <button class="btn green" onclick="complete(2)">Já baixei</button>
-      <button class="btn next" id="next2" disabled onclick="go('m3a')">Próxima fase</button>
+      <button class="btn green" onclick="complete(2, 's3')">Já baixei, continuar</button>
     </div>
   </section>
 
-  <!-- FASE 3 · CENA 1 -->
-  <section class="screen" id="m3a">
+  <!-- FASE 3 · ROTEIRO COMPLETO EM UMA TELA -->
+  <section class="screen" id="s3">
     <div class="card">
-      <div class="lvl"><div class="num">3</div><div><h2>ROTEIRO</h2><p>Pronto para gravar. É só ler e adaptar com a sua voz.</p></div></div>
-      <div class="micro"><span class="pill">Cena 1 de 6</span><div class="mdots"><b class="on"></b><b></b><b></b><b></b><b></b><b></b></div></div>
-      <div class="scene big"><div class="tag">Cena 1 · Gancho</div><p>"Chegou o magnésio 7 em 1 da Grivalle. Vou abrir aqui com você e ler o rótulo inteiro, sem pular nada."</p></div>
-    </div>
-    <div class="stack">
-      <button class="btn" onclick="go('m3b')">Continuar</button>
-    </div>
-  </section>
-
-  <!-- FASE 3 · CENA 2 -->
-  <section class="screen" id="m3b">
-    <div class="card">
-      <div class="micro"><span class="pill">Cena 2 de 6</span><div class="mdots"><b class="done"></b><b class="on"></b><b></b><b></b><b></b><b></b></div></div>
-      <div class="scene big"><div class="tag">Cena 2 · Embalagem</div><p>"Primeiro, a embalagem. Pote com 60 cápsulas. Aqui na frente já está o nome, MAG M7."</p></div>
-    </div>
-    <div class="stack">
-      <button class="btn" onclick="go('m3c')">Continuar</button>
-    </div>
-  </section>
-
-  <!-- FASE 3 · CENA 3 -->
-  <section class="screen" id="m3c">
-    <div class="card">
-      <div class="micro"><span class="pill">Cena 3 de 6</span><div class="mdots"><b class="done"></b><b class="done"></b><b class="on"></b><b></b><b></b><b></b></div></div>
-      <div class="scene big"><div class="tag">Cena 3 · Abertura</div><p>"Abrindo aqui. Cápsulas em tamanho comum, sem cheiro forte ao abrir o pote. A indicação do rótulo é de 2 cápsulas por dia."</p></div>
-    </div>
-    <div class="stack">
-      <button class="btn" onclick="go('m3d')">Continuar</button>
-    </div>
-  </section>
-
-  <!-- FASE 3 · CENA 4 -->
-  <section class="screen" id="m3d">
-    <div class="card">
-      <div class="micro"><span class="pill">Cena 4 de 6</span><div class="mdots"><b class="done"></b><b class="done"></b><b class="done"></b><b class="on"></b><b></b><b></b></div></div>
-      <div class="scene big"><div class="tag">Cena 4 · Rótulo</div><p>"Agora a parte que interessa. São 7 tipos de magnésio em um produto só: bisglicinato, dimalato, citrato, taurato, cloreto, malato e ascorbato. Por porção, são 181 mg de magnésio elementar."</p></div>
-    </div>
-    <div class="stack">
-      <button class="btn" onclick="go('m3e')">Continuar</button>
-    </div>
-  </section>
-
-  <!-- FASE 3 · CENA 5 -->
-  <section class="screen" id="m3e">
-    <div class="card">
-      <div class="micro"><span class="pill">Cena 5 de 6</span><div class="mdots"><b class="done"></b><b class="done"></b><b class="done"></b><b class="done"></b><b class="on"></b><b></b></div></div>
-      <div class="scene big"><div class="tag">Cena 5 · Explicação</div><p>"O magnésio é um mineral que participa de funções básicas do corpo. Contribui para a função muscular e neuromuscular, para o metabolismo energético, para a formação de ossos e dentes e para o equilíbrio dos eletrólitos."</p></div>
-    </div>
-    <div class="stack">
-      <button class="btn" onclick="go('m3f')">Continuar</button>
-    </div>
-  </section>
-
-  <!-- FASE 3 · CENA 6 -->
-  <section class="screen" id="m3f">
-    <div class="card">
-      <div class="micro"><span class="pill">Cena 6 de 6</span><div class="mdots"><b class="done"></b><b class="done"></b><b class="done"></b><b class="done"></b><b class="done"></b><b class="on"></b></div></div>
-      <div class="scene big"><div class="tag">Cena 6 · Fechamento</div><p>"Na Shopee, o pote sai por R$59. Tem kit com 2 por R$99, 3 por R$139 e 5 por R$199. Deixei o link promocional aqui. Clica, confere o rótulo completo na página e vê se encaixa na sua rotina."</p></div>
-    </div>
-    <div class="stack">
-      <button class="btn" onclick="go('m3g')">Continuar</button>
-    </div>
-  </section>
-
-  <!-- FASE 3 · ROTEIRO COMPLETO -->
-  <section class="screen" id="m3g">
-    <div class="card">
-      <div class="lvl"><div class="num">3</div><div><h2>ROTEIRO</h2><p>Pronto para gravar. É só ler e adaptar com a sua voz.</p></div></div>
+      <div class="lvl"><div class="num">3</div><div><h2>ROTEIRO</h2><p>O roteiro do vídeo de referência, palavra por palavra. Leia tudo e copie.</p></div></div>
       <div id="scriptBox">
-        <div class="scene"><div class="tag">Cena 1 · Gancho</div><p>"Chegou o magnésio 7 em 1 da Grivalle. Vou abrir aqui com você e ler o rótulo inteiro, sem pular nada."</p></div>
-        <div class="scene"><div class="tag">Cena 2 · Embalagem</div><p>"Primeiro, a embalagem. Pote com 60 cápsulas. Aqui na frente já está o nome, MAG M7."</p></div>
-        <div class="scene"><div class="tag">Cena 3 · Abertura</div><p>"Abrindo aqui. Cápsulas em tamanho comum, sem cheiro forte ao abrir o pote. A indicação do rótulo é de 2 cápsulas por dia."</p></div>
-        <div class="scene"><div class="tag">Cena 4 · Rótulo</div><p>"Agora a parte que interessa. São 7 tipos de magnésio em um produto só: bisglicinato, dimalato, citrato, taurato, cloreto, malato e ascorbato. Por porção, são 181 mg de magnésio elementar."</p></div>
-        <div class="scene"><div class="tag">Cena 5 · Explicação</div><p>"O magnésio é um mineral que participa de funções básicas do corpo. Contribui para a função muscular e neuromuscular, para o metabolismo energético, para a formação de ossos e dentes e para o equilíbrio dos eletrólitos."</p></div>
-        <div class="scene"><div class="tag">Cena 6 · Fechamento</div><p>"Na Shopee, o pote sai por R$59. Tem kit com 2 por R$99, 3 por R$139 e 5 por R$199. Deixei o link promocional aqui. Clica, confere o rótulo completo na página e vê se encaixa na sua rotina."</p></div>
+        <div class="sblock">Isso é cortisol alto. (rosto inchado)</div>
+        <div class="sblock">Isso é cortisol alto. (olheiras de insônia)</div>
+        <div class="sblock">Isso é cortisol alto. (Espinhas)</div>
+        <div class="sblock">Isso é cortisol alto. (Barriga inchada)</div>
+        <div class="sblock">Isso é cortisol alto. (Queixo com pelo)</div>
+        <div class="sblock">Se não acredita em mim, olha só o que essa médica disse.<br>(colar vídeo)</div>
+        <div class="sblock">Seu rosto está sempre inchado? Cortisol alto.</div>
+        <div class="sblock">Não dorme direito? Cortisol alto.</div>
+        <div class="sblock">Está sempre estressado? Cortisol alto.</div>
+        <div class="sblock">Mal-humorado sem motivo. Cortisol alto.</div>
+        <div class="sblock">Nosso corpo possui um eixo chamado HPA.<br>É o principal sistema de comunicação entre o cérebro e o corpo para regular a resposta ao estresse e manter o equilíbrio do organismo.</div>
+        <div class="sblock">Quando os níveis de magnésio estão baixos, os hormônios do estresse podem aumentar.<br>(mostrar print do Google sobre magnésio baixo que dá estresse)</div>
+        <div class="sblock">Por isso a Suplementação de Magnésio é tão importante. EKA</div>
+        <div class="sblock">Mas não é qualquer Magnésio, existe um complexo de magnésio FABINHO.</div>
+        <div class="sblock">Ele ajuda no relaxamento.</div>
+        <div class="sblock">Contribui para o funcionamento do sistema nervoso.</div>
+        <div class="sblock">Dos Músculos.</div>
+        <div class="sblock">Da Digestão.</div>
+        <div class="sblock">E até dos ossos.</div>
+        <div class="sblock">O MAG M7 possui 60 cápsulas e vai te durar o mês inteiro, vai ser mais barato que uma pizza do teu final de semana.</div>
+        <div class="sblock">Lembrando que ele não é um MEDICAMENTO e sim um SUPLEMENTO.</div>
+        <div class="sblock">Se você se identificou com alguma daquelas situações, vale a pena conhecer o MAG M7.</div>
+        <div class="sblock">Aproveita que ele acabou de entrar em oferta de lançamento, vou deixar o link da loja oficial aqui em cima do meu nome.</div>
       </div>
-      <p class="compliance">Fale só do rótulo e da sua experiência com o produto. Nada de promessa de efeito no corpo.</p>
-      <p class="compliance">Cole o roteiro no teleprompter do CapCut ou do Edits.</p>
+      <p class="compliance">Cole no teleprompter do CapCut ou do Edits e grave parte por parte.</p>
       <div class="copied" id="copyMsg"></div>
     </div>
     <div class="stack">
       <button class="btn" onclick="copyScript()">Copiar roteiro</button>
-      <button class="btn green" onclick="complete(3)">Já peguei o roteiro</button>
-      <button class="btn next" id="next3" disabled onclick="go('m4a')">Próxima fase</button>
+      <button class="btn green" onclick="complete(3, 's4')">Já copiei, continuar</button>
     </div>
   </section>
 
-  <!-- FASE 4 · ABRA O EDITOR -->
-  <section class="screen" id="m4a">
+  <!-- FASE 4 · GRAVE NO EDITOR -->
+  <section class="screen" id="s4">
     <div class="card">
       <div class="lvl"><div class="num">4</div><div><h2>GRAVE NO EDITOR</h2><p>A gravação acontece dentro do app de edição.</p></div></div>
-      <div class="micro"><span class="pill">Parte 1 de 2</span><div class="mdots"><b class="on"></b><b></b></div></div>
       <div class="stack" style="margin-top:0">
         <a class="btn" href="https://www.capcut.com/" target="_blank" rel="noopener">Abrir o CapCut</a>
         <a class="btn ghost" href="https://play.google.com/store/search?q=Edits%20Instagram&c=apps" target="_blank" rel="noopener">Abrir o Edits</a>
       </div>
-    </div>
-    <div class="stack">
-      <button class="btn" onclick="go('m4b')">Continuar</button>
-    </div>
-  </section>
-
-  <!-- FASE 4 · PASSOS DA GRAVACAO -->
-  <section class="screen" id="m4b">
-    <div class="card">
-      <div class="micro"><span class="pill">Parte 2 de 2</span><div class="mdots"><b class="done"></b><b class="on"></b></div></div>
       <ul class="bullets numlist">
         <li><b>1.</b> Cole o roteiro no teleprompter do app.</li>
         <li><b>2.</b> Grave cena por cena, lendo o teleprompter.</li>
@@ -330,16 +315,14 @@
       </ul>
     </div>
     <div class="stack">
-      <button class="btn green" onclick="complete(4)">Gravei tudo</button>
-      <button class="btn next" id="next4" disabled onclick="go('m5a')">Próxima fase</button>
+      <button class="btn green" onclick="complete(4, 's5')">Gravei tudo, continuar</button>
     </div>
   </section>
 
-  <!-- FASE 5 · LINHA DO TEMPO -->
-  <section class="screen" id="m5a">
+  <!-- FASE 5 · MONTE E EXPORTE -->
+  <section class="screen" id="s5">
     <div class="card">
       <div class="lvl"><div class="num">5</div><div><h2>MONTE E EXPORTE</h2><p>Seis blocos, nessa ordem, e o vídeo está pronto.</p></div></div>
-      <div class="micro"><span class="pill">Parte 1 de 2</span><div class="mdots"><b class="on"></b><b></b></div></div>
       <div class="timeline" id="timeline">
         <div class="tblock"><small>Cena 1</small>Gancho</div>
         <div class="tblock"><small>Cena 2</small>Giro</div>
@@ -349,22 +332,6 @@
         <div class="tblock"><small>Cena 6</small>Fechamento</div>
       </div>
       <div class="tbar"><i id="tbarFill"></i></div>
-      <ul class="bullets">
-        <li>Corte seco entre as cenas, legenda grande no meio da tela.</li>
-        <li>Vídeo final: 60 a 75 segundos.</li>
-        <li>Use os clipes oficiais do produto no lugar das suas cenas que faltarem.</li>
-      </ul>
-      <a class="minilink" href="videos/ref-formato-02-teste-review.mp4" download>Baixar o vídeo de referência</a>
-    </div>
-    <div class="stack">
-      <button class="btn" onclick="go('m5b')">Continuar</button>
-    </div>
-  </section>
-
-  <!-- FASE 5 · EXPORTE -->
-  <section class="screen" id="m5b">
-    <div class="card">
-      <div class="micro"><span class="pill">Parte 2 de 2</span><div class="mdots"><b class="done"></b><b class="on"></b></div></div>
       <ul class="bullets numlist">
         <li><b>1.</b> Corte as cenas na ordem do roteiro.</li>
         <li><b>2.</b> Coloque o vídeo do produto por cima (overlay) na cena do rótulo.</li>
@@ -372,8 +339,7 @@
       </ul>
     </div>
     <div class="stack">
-      <button class="btn green" onclick="complete(5)">Exportei o vídeo</button>
-      <button class="btn next" id="next5" disabled onclick="go('m6a')">Próxima fase</button>
+      <button class="btn green" onclick="complete(5, 'm6a')">Exportei, continuar</button>
     </div>
   </section>
 
@@ -451,8 +417,7 @@
       <p class="oneline">No TikTok Shop, marque o produto MAG M7 no vídeo, comissão de 12%.</p>
     </div>
     <div class="stack">
-      <button class="btn green" onclick="complete(6)">Já peguei meu link</button>
-      <button class="btn next" id="next6" disabled onclick="go('s7')">Próxima fase</button>
+      <button class="btn green" onclick="complete(6, 's7')">Já peguei meu link, continuar</button>
     </div>
   </section>
 
@@ -497,9 +462,9 @@
 <div class="confetti" id="confetti"></div>
 
 <script>
-  var screens = ['s1','s2','m3a','m3b','m3c','m3d','m3e','m3f','m3g','m4a','m4b','m5a','m5b','m6a','m6b','m6c','m6d','m6e','s7','s8'];
-  var phaseOf = { s1:1, s2:2, m3a:3, m3b:3, m3c:3, m3d:3, m3e:3, m3f:3, m3g:3, m4a:4, m4b:4, m5a:5, m5b:5, m6a:6, m6b:6, m6c:6, m6d:6, m6e:6, s7:7, s8:8 };
-  var current = 's1', done = {1:false,2:false,3:false,4:false,5:false,6:false,7:false}, stars = 0;
+  var screens = ['t1','t2','t3','s1','s2','s3','s4','s5','m6a','m6b','m6c','m6d','m6e','s7','s8'];
+  var phaseOf = { t1:0, t2:0, t3:0, s1:1, s2:2, s3:3, s4:4, s5:5, m6a:6, m6b:6, m6c:6, m6d:6, m6e:6, s7:7, s8:8 };
+  var current = 't1', done = {1:false,2:false,3:false,4:false,5:false,6:false,7:false}, stars = 0;
   var tlTimer = null;
 
   function render() {
@@ -510,13 +475,16 @@
     document.getElementById('barFill').style.width = (count / 7 * 100) + '%';
     document.getElementById('starCount').textContent = stars;
     var ph = phaseOf[current];
-    document.getElementById('faseLabel').textContent = ph <= 7 ? ('Fase ' + ph + ' de 7') : 'Missão completa';
+    var label = document.getElementById('faseLabel');
+    if (ph === 0) label.textContent = 'Tutorial';
+    else if (ph <= 7) label.textContent = 'Fase ' + ph + ' de 7';
+    else label.textContent = 'Missão completa';
     var dots = document.getElementById('dots').children;
     for (var d = 0; d < 7; d++) {
       dots[d].className = done[d + 1] ? 'done' : (d + 1 === ph ? 'on' : '');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (current === 'm5a') startTimeline(); else stopTimeline();
+    if (current === 's5') startTimeline(); else stopTimeline();
   }
   function burst() {
     var box = document.createElement('div');
@@ -536,25 +504,21 @@
     document.body.appendChild(box);
     setTimeout(function() { box.remove(); }, 1100);
   }
-  function complete(n) {
+  function complete(n, next) {
     var isNew = !done[n];
     if (isNew) { done[n] = true; stars += 10; }
-    var b = document.getElementById('next' + n);
-    if (b) b.disabled = false;
+    current = next;
     render();
     if (isNew) {
       var st = document.getElementById('starsBox');
       st.classList.remove('bump'); void st.offsetWidth; st.classList.add('bump');
       burst();
-      if (b) { b.classList.remove('pop-in'); void b.offsetWidth; b.classList.add('pop-in'); }
     }
-    if (b) b.focus();
   }
   function go(n) { current = n; render(); }
   function restart() {
-    current = 's1'; stars = 0;
+    current = 't1'; stars = 0;
     for (var k in done) done[k] = false;
-    for (var i = 1; i <= 6; i++) document.getElementById('next' + i).disabled = true;
     document.getElementById('videoUrl').value = '';
     document.getElementById('sendBox').style.display = 'none';
     render();
@@ -571,12 +535,19 @@
       document.body.removeChild(ta);
     }
   }
+  function blockText(el) {
+    var t = '';
+    for (var i = 0; i < el.childNodes.length; i++) {
+      var n = el.childNodes[i];
+      if (n.nodeName === 'BR') t += '\n'; else t += n.textContent;
+    }
+    return t;
+  }
   function copyScript() {
-    var lines = [];
-    var scenes = document.querySelectorAll('#scriptBox .scene p');
-    for (var i = 0; i < scenes.length; i++) lines.push(scenes[i].textContent);
-    copyText('ROTEIRO MAG M7 · TESTE E REVIEW\n\n' + lines.join('\n\n'), 'copyMsg');
-    complete(3);
+    var blocks = document.querySelectorAll('#scriptBox .sblock');
+    var parts = [];
+    for (var i = 0; i < blocks.length; i++) parts.push(blockText(blocks[i]));
+    copyText(parts.join('\n\n'), 'copyMsg');
   }
   function finishMission() {
     var v = document.getElementById('videoUrl').value.trim();
@@ -621,7 +592,6 @@
     }
     setTimeout(function() { box.innerHTML = ''; }, 4500);
   }
-  document.getElementById('refVideo').addEventListener('play', function() { complete(1); });
   render();
 </script>
 </body>
