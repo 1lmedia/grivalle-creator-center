@@ -1,0 +1,102 @@
+{
+  "products": [
+    {
+      "id": "mag-m7",
+      "name": "MAG M7 · Magnésio 7 em 1",
+      "brand": "Grivalle",
+      "description": "Suplemento alimentar em cápsulas com 7 tipos de magnésio em um único produto: bisglicinato, dimalato, citrato, taurato, cloreto, malato e ascorbato.",
+      "ingredients": [
+        "Magnésio bisglicinato",
+        "Magnésio dimalato",
+        "Magnésio citrato",
+        "Magnésio taurato",
+        "Magnésio cloreto",
+        "Magnésio malato",
+        "Magnésio ascorbato"
+      ],
+      "supplementFacts": {
+        "capsulesPerPot": 60,
+        "dailyDose": "2 cápsulas por dia",
+        "elementalMagnesiumPerPortionMg": 181
+      },
+      "supportedBenefits": [
+        "Contribui para a função muscular e neuromuscular",
+        "Contribui para o metabolismo energético",
+        "Contribui para a formação de ossos e dentes",
+        "Contribui para o equilíbrio dos eletrólitos"
+      ],
+      "positioning": "Magnésio completo 7 em 1 para a rotina de autocuidado, em 2 cápsulas por dia.",
+      "targetAudience": "Pessoas que querem cuidar da saúde, dos músculos e da disposição na rotina.",
+      "usage": "2 cápsulas por dia, conforme o rótulo.",
+      "restrictions": null,
+      "officialPage": "https://grivalle.com.br/magnesio-1",
+      "tiktokShopUrl": null,
+      "shopeeUrl": "https://shopee.com.br/product/1790794967/58274965430",
+      "prices": {
+        "shopeeSingle": 59.0,
+        "shopeeKit2": 99.0,
+        "shopeeKit3": 139.0,
+        "shopeeKit5": 199.0,
+        "currency": "BRL"
+      },
+      "commissions": {
+        "tiktokShopPercent": 12,
+        "shopeePercent": 15,
+        "shopeeTargetedCampaignsPercent": [
+          17
+        ],
+        "boostedCreativesPercent": 4,
+        "boostedCreativesStatus": "confirmar antes de publicar"
+      },
+      "photos": [],
+      "transparentPng": null,
+      "detailFile": "02_PRODUCTS/MAG_M7/produto.md"
+    },
+    {
+      "id": "creatina-skin",
+      "name": "Creatina Skin 7 em 1",
+      "brand": "Grivalle",
+      "description": "Creatina com colágeno e ingredientes de rotina de beleza, feita para mulheres. Um pote só para a frente do treino e a frente do cuidado com a pele.",
+      "ingredients": [
+        "Creatina monohidratada 3 g",
+        "Colágeno",
+        "Ácido hialurônico",
+        "Vitamina C",
+        "Zinco",
+        "Cromo",
+        "Glutationa"
+      ],
+      "supplementFacts": {
+        "potGrams": 300,
+        "dailyDose": "10 g por dia",
+        "dosesPerPot": 30,
+        "creatinePerDoseGrams": 3,
+        "flavour": "Frutas vermelhas",
+        "glutenFree": true
+      },
+      "supportedBenefits": null,
+      "positioning": "Creatina 7 em 1 para mulheres: treino e rotina de beleza no mesmo pote.",
+      "targetAudience": "Mulheres que treinam e cuidam da pele e da beleza na mesma rotina.",
+      "usage": "10 g por dia, misturado em água.",
+      "restrictions": null,
+      "officialPage": "https://grivalle.com.br/novacreatina-pink",
+      "tiktokShopUrl": null,
+      "shopeeUrl": null,
+      "prices": {
+        "kitRangeMin": 99.0,
+        "kitRangeMax": 420.0,
+        "currency": "BRL",
+        "note": "Preço só em faixa de kits. Nunca citar preço único."
+      },
+      "guarantee": "Garantia de reembolso de 90 dias",
+      "delivery": "3 a 7 dias úteis no Brasil",
+      "commissions": {
+        "tiktokShopPercent": 12,
+        "shopeePercent": null
+      },
+      "photos": [],
+      "transparentPng": null,
+      "detailFile": "02_PRODUCTS/CREATINA_SKIN/produto.md"
+    }
+  ]
+}

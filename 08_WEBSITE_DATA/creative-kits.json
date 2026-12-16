@@ -1,0 +1,417 @@
+{
+  "formats": [
+    {
+      "id": "dialogo-01",
+      "name": "Diálogo de Dois Personagens",
+      "description": "A criadora interpreta dois personagens que conversam entre si, com ângulo educativo. Um traz a dúvida, o outro explica e apresenta o produto.",
+      "difficulty": "Gravação média para alta, edição média",
+      "estimatedProductionMinutes": 55,
+      "referenceVideo": null,
+      "thumbnail": null,
+      "recordingTutorial": "tutorial-01-gravar-dialogo",
+      "editingTutorial": "tutorial-02-editar-dialogo",
+      "recordingInstructions": [
+        "Gravar em vertical, 9:16, em um canto limpo e bem iluminado da casa, sem bagunça atrás.",
+        "Tripé fixo na altura dos olhos. Não mudar a posição da câmera entre os personagens, só muda o lado do enquadramento.",
+        "Deixar o produto fora de cena no gancho. Ele só entra na mão do Personagem B na parte da apresentação.",
+        "Personagem A: cabelo preso, camiseta lisa de uma cor, fica do lado esquerdo do quadro, expressão de dúvida, fala um pouco mais rápido.",
+        "Personagem B: cabelo solto ou boné retirado, camiseta de outra cor, fica do lado direito do quadro, postura calma, fala pausada.",
+        "Trocar pelo menos dois sinais visuais entre um e outro: roupa e cabelo, ou roupa e um acessório simples como óculos sem lente de grau forte na cena.",
+        "Nunca usar jaleco, estetoscópio ou cenário de consultório.",
+        "Gravar todas as falas do Personagem A em sequência, sem parar para trocar de roupa a cada fala.",
+        "Trocar roupa e cabelo.",
+        "Gravar todas as falas do Personagem B em sequência.",
+        "Gravar os planos de detalhe: rótulo do produto, cápsulas ou preparo no copo, pote na mesa.",
+        "Gravar a fala final dos dois lados olhando direto para a câmera.",
+        "Olhar sempre para a lente nas falas para a câmera.",
+        "Pausa curta de meio segundo entre pergunta e resposta, para facilitar o corte.",
+        "Tom de conversa entre amigas ou amigos, não de propaganda. Se a fala sair decorada demais, regravar mais solta.",
+        "Gravar cada fala duas vezes: uma versão normal e uma um pouco mais animada no gancho.",
+        "MAG M7: mostrar as cápsulas na palma da mão por 2 segundos e o verso do rótulo com a lista dos 7 tipos.",
+        "Creatina Skin: mostrar a colher medidora, a mistura na água e a cor do preparo já pronto no copo transparente."
+      ],
+      "editingInstructions": [
+        "0:00 a 0:05 · Gancho do Personagem A em plano fechado. Legenda grande com a pergunta. Corte seco no final da fala.",
+        "0:05 a 0:12 · Resposta inicial do Personagem B. Zoom leve de 100% para 108% para marcar a troca de personagem.",
+        "0:12 a 0:32 · Bloco educativo, alternando A e B a cada fala. Corte sempre no fim da frase, sem deixar silêncio longo. Legenda embaixo, sem cobrir o rosto.",
+        "0:32 a 0:48 · Entrada do produto. Inserir plano de detalhe do rótulo por 2 a 3 segundos sobre a fala que lista os ingredientes ou os tipos. Voltar para o Personagem B com o pote na mão.",
+        "0:48 a 0:58 · Demonstração rápida de uso: cápsulas na mão no MAG M7 ou preparo no copo na Creatina Skin.",
+        "0:58 a 1:10 · Fechamento comercial e CTA. Preço ou condição em texto na tela, canto inferior, por pelo menos 4 segundos. Seta ou destaque simples para o link do vídeo.",
+        "Alternar o lado do quadro a cada troca de personagem para o diálogo ficar claro.",
+        "Cortar respiros longos e repetições. Manter só uma pausa curta antes da resposta.",
+        "Sem transição elaborada. Corte seco e um zoom leve no gancho e na entrada do produto bastam.",
+        "Legenda automática revisada palavra por palavra, principalmente nomes dos ingredientes e dos tipos de magnésio.",
+        "Destacar em texto na tela só três informações: 7 em 1, dose por dia e preço ou kit.",
+        "Não colocar alegação de saúde em texto na tela além do que é falado no roteiro.",
+        "Alvo: 55 a 70 segundos. Se passar de 75 segundos, cortar uma fala de dúvida do Personagem A, nunca o bloco do rótulo."
+      ],
+      "products": {
+        "magM7": {
+          "script": "Eu fui comprar magnésio e travei. Tem um monte de tipo diferente. É tudo a mesma coisa?\nNão é tudo igual, não. O magnésio aparece em formas diferentes, e cada forma é uma maneira de entregar o mesmo mineral para o corpo.\nTá, mas por que isso importa para mim?\nPorque o magnésio participa de muita coisa básica no dia a dia. Ele contribui para a função muscular e neuromuscular, para o metabolismo que gera energia, para a formação de ossos e dentes e para o equilíbrio dos eletrólitos. É função de base, não é uma coisa só.\nEntão eu teria que escolher um tipo só?\nTem gente que escolhe um tipo isolado. Outra opção que apareceu é juntar vários tipos em uma fórmula só. Olha esse aqui.\nEsse é o MAG M7, da Grivalle. São 7 tipos em um produto só: bisglicinato, dimalato, citrato, taurato, cloreto, malato e ascorbato.\nE como usa?\nO pote tem 60 cápsulas. A porção indicada no rótulo é de 2 cápsulas por dia, com 181 mg de magnésio elementar por porção. Simples de encaixar na rotina.\nEntendi. Em vez de pesquisar tipo por tipo, já vem combinado.\nÉ uma forma prática de olhar para isso. Quem quiser conferir a composição completa, está tudo no rótulo e na página do produto.\nNa Shopee, ele sai por R$59. Tem kit com 2 por R$99, 3 por R$139 e 5 por R$199, para quem prefere já deixar garantido por mais tempo.\nVou deixar o link aqui para você olhar com calma.\nClica no link do vídeo, confere o rótulo e vê se faz sentido para a sua rotina.",
+          "scriptLines": [
+            "Eu fui comprar magnésio e travei. Tem um monte de tipo diferente. É tudo a mesma coisa?",
+            "Não é tudo igual, não. O magnésio aparece em formas diferentes, e cada forma é uma maneira de entregar o mesmo mineral para o corpo.",
+            "Tá, mas por que isso importa para mim?",
+            "Porque o magnésio participa de muita coisa básica no dia a dia. Ele contribui para a função muscular e neuromuscular, para o metabolismo que gera energia, para a formação de ossos e dentes e para o equilíbrio dos eletrólitos. É função de base, não é uma coisa só.",
+            "Então eu teria que escolher um tipo só?",
+            "Tem gente que escolhe um tipo isolado. Outra opção que apareceu é juntar vários tipos em uma fórmula só. Olha esse aqui.",
+            "Esse é o MAG M7, da Grivalle. São 7 tipos em um produto só: bisglicinato, dimalato, citrato, taurato, cloreto, malato e ascorbato.",
+            "E como usa?",
+            "O pote tem 60 cápsulas. A porção indicada no rótulo é de 2 cápsulas por dia, com 181 mg de magnésio elementar por porção. Simples de encaixar na rotina.",
+            "Entendi. Em vez de pesquisar tipo por tipo, já vem combinado.",
+            "É uma forma prática de olhar para isso. Quem quiser conferir a composição completa, está tudo no rótulo e na página do produto.",
+            "Na Shopee, ele sai por R$59. Tem kit com 2 por R$99, 3 por R$139 e 5 por R$199, para quem prefere já deixar garantido por mais tempo.",
+            "Vou deixar o link aqui para você olhar com calma.",
+            "Clica no link do vídeo, confere o rótulo e vê se faz sentido para a sua rotina."
+          ],
+          "cta": "Clica no link do vídeo, confere o rótulo e vê se faz sentido para a sua rotina.",
+          "assets": [
+            "produto girando fundo limpo",
+            "close da embalagem",
+            "produto na mesa",
+            "clipe para CTA final"
+          ],
+          "affiliateLinks": {
+            "shopee": "https://shopee.com.br/product/1790794967/58274965430",
+            "tiktokShop": null,
+            "officialPage": "https://grivalle.com.br/magnesio-1"
+          }
+        },
+        "creatinaSkin": {
+          "script": "Creatina na rotina de beleza? Essa eu não entendi.\nEu também estranhei no começo. Aí fui ler o rótulo inteiro, em vez de olhar só o nome.\nE o que tem aí dentro?\nÉ a Creatina Skin 7 em 1, da Grivalle. A base é creatina monohidratada, 3 g por dose. Junto vem colágeno, ácido hialurônico, vitamina C, zinco, cromo e glutationa.\nEntão não é creatina pura.\nIsso. A proposta é juntar em um pote só duas frentes que muita mulher já cuida separado: o suporte da creatina para a rotina de treino e ingredientes que fazem parte da rotina de cuidado com a pele.\nE como toma? É complicado?\nA dose é de 10 g por dia. O pote tem 300 g. O sabor é frutas vermelhas e o produto é sem glúten. Mistura na água e pronto, entra antes ou depois do treino, ou no horário que for mais fácil de manter.\nO sabor é leve. Dá para manter todo dia sem enjoar da preparação.\nO ponto aqui é constância e praticidade. Um produto só, uma dose por dia, sem montar uma lista enorme de potes.\nTem kits a partir de R$99, na faixa de R$99 a R$420, conforme a quantidade. E tem garantia de reembolso de 90 dias, o que deixa a primeira compra mais tranquila para testar a rotina.\nVou deixar o link aqui. Confere a composição completa lá na página.\nClica no link do vídeo, olha os kits e vê se encaixa na sua rotina.",
+          "scriptLines": [
+            "Creatina na rotina de beleza? Essa eu não entendi.",
+            "Eu também estranhei no começo. Aí fui ler o rótulo inteiro, em vez de olhar só o nome.",
+            "E o que tem aí dentro?",
+            "É a Creatina Skin 7 em 1, da Grivalle. A base é creatina monohidratada, 3 g por dose. Junto vem colágeno, ácido hialurônico, vitamina C, zinco, cromo e glutationa.",
+            "Então não é creatina pura.",
+            "Isso. A proposta é juntar em um pote só duas frentes que muita mulher já cuida separado: o suporte da creatina para a rotina de treino e ingredientes que fazem parte da rotina de cuidado com a pele.",
+            "E como toma? É complicado?",
+            "A dose é de 10 g por dia. O pote tem 300 g. O sabor é frutas vermelhas e o produto é sem glúten. Mistura na água e pronto, entra antes ou depois do treino, ou no horário que for mais fácil de manter.",
+            "O sabor é leve. Dá para manter todo dia sem enjoar da preparação.",
+            "O ponto aqui é constância e praticidade. Um produto só, uma dose por dia, sem montar uma lista enorme de potes.",
+            "Tem kits a partir de R$99, na faixa de R$99 a R$420, conforme a quantidade. E tem garantia de reembolso de 90 dias, o que deixa a primeira compra mais tranquila para testar a rotina.",
+            "Vou deixar o link aqui. Confere a composição completa lá na página.",
+            "Clica no link do vídeo, olha os kits e vê se encaixa na sua rotina."
+          ],
+          "cta": "Clica no link do vídeo, olha os kits e vê se encaixa na sua rotina.",
+          "assets": [
+            "produto girando fundo limpo",
+            "close da embalagem",
+            "apresentação lifestyle",
+            "clipe para CTA final"
+          ],
+          "affiliateLinks": {
+            "shopee": null,
+            "tiktokShop": null,
+            "officialPage": "https://grivalle.com.br/novacreatina-pink"
+          }
+        }
+      }
+    },
+    {
+      "id": "teste-review-02",
+      "name": "Teste e Review de Produto",
+      "description": "A criadora testa o produto na câmera e dá a opinião dela: abre, mostra, lê o rótulo e comenta. Formato de quem está decidindo a compra.",
+      "difficulty": "Gravação média, edição média para baixa",
+      "estimatedProductionMinutes": 40,
+      "referenceVideo": "https://vt.tiktok.com/ZSGUes7Ba/",
+      "thumbnail": null,
+      "recordingTutorial": "tutorial-03-apresentar-produto",
+      "editingTutorial": "tutorial-04-montar-broll-cta",
+      "recordingInstructions": [
+        "Gravar em vertical, 9:16, sobre uma mesa limpa, com fundo simples e luz de frente.",
+        "Deixar ao lado, fora do quadro inicial: copo transparente com água, colher comum e um prato pequeno ou a própria mão para mostrar cápsulas ou pó.",
+        "Produto fechado e lacrado no início, se for a primeira abertura. Se o pote já estiver aberto, mostrar o lacre já retirado sem encenar uma primeira abertura falsa.",
+        "Plano médio para falar com a câmera e plano fechado da mesa para abrir, virar o rótulo e preparar.",
+        "A câmera pode ficar no tripé e a criadora inclina o produto para a lente nos detalhes. Não gravar o rótulo de longe.",
+        "Rosto visível na abertura, no comentário do sabor ou do uso e no fechamento. Review sem rosto perde a confiança do formato.",
+        "Gancho com o pote fechado.",
+        "Giro do produto e frente da embalagem.",
+        "Abertura, lacre e conteúdo.",
+        "Leitura do verso do rótulo, apontando os itens.",
+        "Uso real: tomar as cápsulas ou preparar e provar.",
+        "Resumo e fechamento com o pote na mão.",
+        "Falar como quem testa produto toda semana: direto, com opinião sobre embalagem, praticidade e sabor ou facilidade de uso.",
+        "Não encenar reação de efeito no corpo. O comentário é sobre o produto, a experiência de uso e o rótulo.",
+        "Se errar um nome de ingrediente, regravar só aquele trecho de perto.",
+        "MAG M7: copo de água para tomar as 2 cápsulas na cena. Mostrar as cápsulas na palma da mão antes.",
+        "Creatina Skin: copo transparente obrigatório, para a cor e a mistura aparecerem. Provar na câmera."
+      ],
+      "editingInstructions": [
+        "0:00 a 0:05 · Gancho com o pote perto da câmera. Legenda com o nome completo do produto.",
+        "0:05 a 0:15 · Giro do produto e frente da embalagem. Corte para o detalhe quando a mão girar o pote.",
+        "0:15 a 0:28 · Abertura e conteúdo. Manter o som real da abertura, baixando o volume da trilha nesse trecho.",
+        "0:28 a 0:45 · Leitura do rótulo. Zoom digital leve sobre o verso quando cada item for citado. Legenda reforça os nomes.",
+        "0:45 a 0:58 · Uso real e comentário. Sem corte no meio da prova do sabor na Creatina Skin e sem corte no meio de tomar as cápsulas no MAG M7.",
+        "0:58 a 1:15 · Resumo, preço ou condição e CTA. Produto em plano fechado, texto de preço ou kit no canto inferior por pelo menos 4 segundos.",
+        "Cortar tempos mortos de abertura de pote e mistura longa. Manter o gesto, não a espera.",
+        "Jump cuts curtos entre as etapas, sempre com o produto em posição parecida para não confundir.",
+        "Sem filtros que mudem a cor do pó, da bebida ou da embalagem.",
+        "Legenda completa revisada, com atenção para nomes técnicos.",
+        "Texto na tela só para: 7 em 1, dose por dia, quantidade do pote e preço ou kit.",
+        "Não inserir selo, nota ou avaliação inventados.",
+        "Alvo: 60 a 75 segundos. Se passar, encurtar a etapa de abertura, nunca a leitura do rótulo."
+      ],
+      "products": {
+        "magM7": {
+          "script": "Chegou o magnésio 7 em 1 da Grivalle. Vou abrir aqui com você e ler o rótulo inteiro, sem pular nada.\nPrimeiro, a embalagem. Pote com 60 cápsulas. Aqui na frente já está o nome, MAG M7.\nAbrindo aqui. Cápsulas em tamanho comum, sem cheiro forte ao abrir o pote. A indicação do rótulo é de 2 cápsulas por dia.\nAgora a parte que interessa. São 7 tipos de magnésio em um produto só: bisglicinato, dimalato, citrato, taurato, cloreto, malato e ascorbato. Por porção, são 181 mg de magnésio elementar.\nPara quem nunca parou para olhar isso: o magnésio é um mineral que participa de funções básicas do corpo. Ele contribui para a função muscular e neuromuscular, para o metabolismo energético, para a formação de ossos e dentes e para o equilíbrio dos eletrólitos. Por isso tanta gente procura incluir na rotina, e a forma combinada facilita porque dispensa comprar tipos separados.\nEu encaixo no mesmo horário todo dia, que é o jeito mais fácil de não esquecer. Organização conta mais do que horário complicado.\nResumo do meu teste de abertura: rótulo claro, composição fácil de conferir e dose simples, 2 cápsulas por dia.\nNa Shopee, o pote sai por R$59. Tem kit com 2 por R$99, 3 por R$139 e 5 por R$199.\nDeixei o link promocional aqui. Clica, confere o rótulo completo na página e vê se encaixa na sua rotina.",
+          "scriptLines": [
+            "Chegou o magnésio 7 em 1 da Grivalle. Vou abrir aqui com você e ler o rótulo inteiro, sem pular nada.",
+            "Primeiro, a embalagem. Pote com 60 cápsulas. Aqui na frente já está o nome, MAG M7.",
+            "Abrindo aqui. Cápsulas em tamanho comum, sem cheiro forte ao abrir o pote. A indicação do rótulo é de 2 cápsulas por dia.",
+            "Agora a parte que interessa. São 7 tipos de magnésio em um produto só: bisglicinato, dimalato, citrato, taurato, cloreto, malato e ascorbato. Por porção, são 181 mg de magnésio elementar.",
+            "Para quem nunca parou para olhar isso: o magnésio é um mineral que participa de funções básicas do corpo. Ele contribui para a função muscular e neuromuscular, para o metabolismo energético, para a formação de ossos e dentes e para o equilíbrio dos eletrólitos. Por isso tanta gente procura incluir na rotina, e a forma combinada facilita porque dispensa comprar tipos separados.",
+            "Eu encaixo no mesmo horário todo dia, que é o jeito mais fácil de não esquecer. Organização conta mais do que horário complicado.",
+            "Resumo do meu teste de abertura: rótulo claro, composição fácil de conferir e dose simples, 2 cápsulas por dia.",
+            "Na Shopee, o pote sai por R$59. Tem kit com 2 por R$99, 3 por R$139 e 5 por R$199.",
+            "Deixei o link promocional aqui. Clica, confere o rótulo completo na página e vê se encaixa na sua rotina."
+          ],
+          "cta": "Deixei o link promocional aqui. Clica, confere o rótulo completo na página e vê se encaixa na sua rotina.",
+          "assets": [
+            "produto girando fundo limpo",
+            "close da embalagem",
+            "beauty shot premium",
+            "clipe para CTA final"
+          ],
+          "affiliateLinks": {
+            "shopee": "https://shopee.com.br/product/1790794967/58274965430",
+            "tiktokShop": null,
+            "officialPage": "https://grivalle.com.br/magnesio-1"
+          }
+        },
+        "creatinaSkin": {
+          "script": "Vou testar a Creatina Skin 7 em 1 da Grivalle aqui, ao vivo: abrir, preparar e provar com você.\nPrimeiro a embalagem. Pote de 300 g, sabor frutas vermelhas. Na frente já está a proposta: 7 em 1, pensada para a rotina da mulher, treino e cuidado com a pele no mesmo produto.\nAbrindo aqui. Pó fino, cheiro leve de frutas vermelhas. A dose indicada é de 10 g por dia, e a colher medidora já vem no pote.\nComposição, lendo direto do rótulo: creatina monohidratada, 3 g por dose, colágeno, ácido hialurônico, vitamina C, zinco, cromo e glutationa. E está indicado aqui: sem glúten.\nVou preparar do jeito que está na embalagem. Misturou rápido, sem deixar um monte de pó no fundo. Cor bonita, de frutas vermelhas mesmo.\nSabor leve, não é aquele doce enjoativo. Para uma coisa de todo dia, isso pesa bastante, porque rotina que incomoda a gente não mantém.\nResumo do meu teste: preparo simples, uma dose por dia e um pote só em vez de separar creatina de um lado e itens da rotina de beleza do outro. É essa praticidade que eu avalio nesse tipo de produto.\nTem kits a partir de R$99, na faixa de R$99 a R$420, conforme a quantidade de potes. E tem garantia de reembolso de 90 dias para a primeira experiência ficar mais tranquila.\nDeixei o link promocional aqui. Clica, confere a composição completa e os kits na página.",
+          "scriptLines": [
+            "Vou testar a Creatina Skin 7 em 1 da Grivalle aqui, ao vivo: abrir, preparar e provar com você.",
+            "Primeiro a embalagem. Pote de 300 g, sabor frutas vermelhas. Na frente já está a proposta: 7 em 1, pensada para a rotina da mulher, treino e cuidado com a pele no mesmo produto.",
+            "Abrindo aqui. Pó fino, cheiro leve de frutas vermelhas. A dose indicada é de 10 g por dia, e a colher medidora já vem no pote.",
+            "Composição, lendo direto do rótulo: creatina monohidratada, 3 g por dose, colágeno, ácido hialurônico, vitamina C, zinco, cromo e glutationa. E está indicado aqui: sem glúten.",
+            "Vou preparar do jeito que está na embalagem. Misturou rápido, sem deixar um monte de pó no fundo. Cor bonita, de frutas vermelhas mesmo.",
+            "Sabor leve, não é aquele doce enjoativo. Para uma coisa de todo dia, isso pesa bastante, porque rotina que incomoda a gente não mantém.",
+            "Resumo do meu teste: preparo simples, uma dose por dia e um pote só em vez de separar creatina de um lado e itens da rotina de beleza do outro. É essa praticidade que eu avalio nesse tipo de produto.",
+            "Tem kits a partir de R$99, na faixa de R$99 a R$420, conforme a quantidade de potes. E tem garantia de reembolso de 90 dias para a primeira experiência ficar mais tranquila.",
+            "Deixei o link promocional aqui. Clica, confere a composição completa e os kits na página."
+          ],
+          "cta": "Deixei o link promocional aqui. Clica, confere a composição completa e os kits na página.",
+          "assets": [
+            "produto girando fundo limpo",
+            "close da embalagem",
+            "apresentação lifestyle",
+            "clipe para CTA final"
+          ],
+          "affiliateLinks": {
+            "shopee": null,
+            "tiktokShop": null,
+            "officialPage": "https://grivalle.com.br/novacreatina-pink"
+          }
+        }
+      }
+    },
+    {
+      "id": "especialista-03",
+      "name": "Especialista Explica",
+      "description": "Vídeo educativo direto para a câmera. A criadora explica o tema e a composição do rótulo, sem se apresentar como profissional de saúde.",
+      "difficulty": "Gravação média, edição média",
+      "estimatedProductionMinutes": 40,
+      "referenceVideo": "https://vt.tiktok.com/ZSPowPEMv/",
+      "thumbnail": null,
+      "recordingTutorial": "tutorial-03-apresentar-produto",
+      "editingTutorial": "tutorial-04-montar-broll-cta",
+      "recordingInstructions": [
+        "Falar como uma pessoa que estudou o tema e leu o rótulo. Nunca como médico, farmacêutico, nutricionista ou qualquer profissional de saúde.",
+        "Não usar jaleco, estetoscópio, cenário de consultório, diploma ao fundo ou título na tela.",
+        "A fala de abertura que deixa isso claro faz parte do roteiro e não pode ser cortada.",
+        "Gravar em vertical, 9:16, fundo limpo e neutro, luz boa no rosto.",
+        "Câmera no tripé, na altura dos olhos, plano médio fechado: cabeça e ombros, com espaço para o pote entrar no quadro na segunda metade.",
+        "Roteiro decorado por blocos, não palavra por palavra, para a explicação sair natural.",
+        "Gancho olhando para a lente, duas versões.",
+        "Bloco educativo completo, sem produto em cena.",
+        "Bloco do produto, com pote na mão e verso do rótulo para a câmera.",
+        "Aviso de procurar um profissional, em plano igual ao do bloco educativo.",
+        "Fechamento e CTA com o pote ao lado do rosto, sem cobrir a legenda.",
+        "Ritmo de explicação: frase curta, pausa, frase curta. Sem correr na lista de ingredientes ou de tipos.",
+        "Apontar para a câmera só no gancho e no CTA. No bloco educativo, gesto aberto com as mãos passa mais confiança.",
+        "Se tropeçar em um nome técnico, parar, respirar e regravar o bloco inteiro.",
+        "MAG M7: deixar um papel fora de cena com a ordem dos 7 tipos, para conferir antes de gravar o bloco do rótulo.",
+        "Creatina Skin: deixar a colher medidora dentro do pote para a cena final. Não é um vídeo de preparo, o copo é opcional."
+      ],
+      "editingInstructions": [
+        "0:00 a 0:06 · Gancho em plano fechado. Legenda grande com a pergunta central. Sem vinheta e sem abertura.",
+        "0:06 a 0:10 · Fala que deixa claro que o criador não é profissional de saúde. Manter integral, sem corte e sem texto por cima.",
+        "0:10 a 0:35 · Bloco educativo. A cada conceito novo, um texto curto de apoio no canto superior: por exemplo, função muscular, metabolismo energético, ossos e dentes, eletrólitos, no MAG M7; ou creatina 3 g, rotina de cuidado, no caso da Creatina Skin.",
+        "0:35 a 0:55 · Entrada do produto. Zoom leve quando o rótulo virar para a câmera. Inserir close da embalagem por 3 segundos sobre a lista de tipos ou ingredientes.",
+        "0:55 a 1:05 · Aviso sobre medicação e condição de saúde. Plano limpo, sem B-roll e sem trilha alta.",
+        "1:05 a 1:20 · Fechamento comercial e CTA. Preço ou condição em texto no canto inferior por pelo menos 4 segundos.",
+        "Cortes só entre blocos. Dentro de uma explicação, manter a frase completa.",
+        "Remover pausas longas, mas manter as pausas curtas que separam os conceitos.",
+        "Trilha baixa e constante, sem subida dramática em trecho de saúde.",
+        "Legenda completa e revisada, com atenção total para nomes técnicos e quantidades.",
+        "Nunca colocar título profissional, jaleco em ícone ou selo de especialista junto do nome do criador.",
+        "Texto na tela não pode resumir uma função do produto em promessa. Usar os mesmos termos do roteiro.",
+        "Alvo: 60 a 80 segundos. Se passar de 85 segundos, encurtar exemplos do bloco educativo, nunca a fala de posicionamento, o aviso ou a leitura do rótulo."
+      ],
+      "products": {
+        "magM7": {
+          "script": "Você sabia que magnésio não é uma coisa só? Existem tipos diferentes, e entender isso muda a forma de escolher.\nEu não sou profissional de saúde, então o que eu faço aqui é explicar o básico do rótulo, do jeito que eu gostaria que tivessem me explicado.\nPrimeiro, o que é o magnésio. É um mineral que o corpo usa em funções de base. Ele contribui para a função muscular e neuromuscular, para o metabolismo energético, que é a produção e o uso de energia no dia a dia, para a formação de ossos e dentes e para o equilíbrio dos eletrólitos.\nAgora, por que existem tantos nomes? Bisglicinato, citrato, malato e outros são formas diferentes de apresentar o magnésio. Muda a molécula que acompanha o mineral e muda a proposta de cada forma. Por isso, na prateleira, um pote nunca é igual ao outro só porque está escrito magnésio na frente.\nNa prática, tem dois caminhos comuns. Escolher um tipo isolado, pensando em um objetivo específico de rotina. Ou optar por uma fórmula que combina vários tipos no mesmo produto.\nÉ o caso deste aqui, o MAG M7, da Grivalle. Ele junta 7 tipos em um só: bisglicinato, dimalato, citrato, taurato, cloreto, malato e ascorbato.\nO pote tem 60 cápsulas. A porção do rótulo é de 2 cápsulas por dia, com 181 mg de magnésio elementar por porção. Quem quiser comparar produtos pode começar por esses três pontos: quais tipos, quantas cápsulas por dia e quanto de magnésio elementar por porção.\nE um aviso justo para fechar a parte educativa: suplemento faz parte da rotina, não substitui acompanhamento. Quem usa medicação ou tem alguma condição de saúde pode conversar com um profissional antes de incluir qualquer suplemento.\nNa Shopee, o MAG M7 sai por R$59. Tem kit com 2 por R$99, 3 por R$139 e 5 por R$199.\nDeixei o link promocional aqui no vídeo. Clica, lê a composição completa com calma e compara com o que você já viu por aí. No TikTok Shop, o caminho é a tag do produto no vídeo.",
+          "scriptLines": [
+            "Você sabia que magnésio não é uma coisa só? Existem tipos diferentes, e entender isso muda a forma de escolher.",
+            "Eu não sou profissional de saúde, então o que eu faço aqui é explicar o básico do rótulo, do jeito que eu gostaria que tivessem me explicado.",
+            "Primeiro, o que é o magnésio. É um mineral que o corpo usa em funções de base. Ele contribui para a função muscular e neuromuscular, para o metabolismo energético, que é a produção e o uso de energia no dia a dia, para a formação de ossos e dentes e para o equilíbrio dos eletrólitos.",
+            "Agora, por que existem tantos nomes? Bisglicinato, citrato, malato e outros são formas diferentes de apresentar o magnésio. Muda a molécula que acompanha o mineral e muda a proposta de cada forma. Por isso, na prateleira, um pote nunca é igual ao outro só porque está escrito magnésio na frente.",
+            "Na prática, tem dois caminhos comuns. Escolher um tipo isolado, pensando em um objetivo específico de rotina. Ou optar por uma fórmula que combina vários tipos no mesmo produto.",
+            "É o caso deste aqui, o MAG M7, da Grivalle. Ele junta 7 tipos em um só: bisglicinato, dimalato, citrato, taurato, cloreto, malato e ascorbato.",
+            "O pote tem 60 cápsulas. A porção do rótulo é de 2 cápsulas por dia, com 181 mg de magnésio elementar por porção. Quem quiser comparar produtos pode começar por esses três pontos: quais tipos, quantas cápsulas por dia e quanto de magnésio elementar por porção.",
+            "E um aviso justo para fechar a parte educativa: suplemento faz parte da rotina, não substitui acompanhamento. Quem usa medicação ou tem alguma condição de saúde pode conversar com um profissional antes de incluir qualquer suplemento.",
+            "Na Shopee, o MAG M7 sai por R$59. Tem kit com 2 por R$99, 3 por R$139 e 5 por R$199.",
+            "Deixei o link promocional aqui no vídeo. Clica, lê a composição completa com calma e compara com o que você já viu por aí. No TikTok Shop, o caminho é a tag do produto no vídeo."
+          ],
+          "cta": "Deixei o link promocional aqui no vídeo. Clica, lê a composição completa com calma e compara com o que você já viu por aí. No TikTok Shop, o caminho é a tag do produto no vídeo.",
+          "assets": [
+            "close da embalagem",
+            "produto girando fundo limpo",
+            "beauty shot premium",
+            "clipe para CTA final"
+          ],
+          "affiliateLinks": {
+            "shopee": "https://shopee.com.br/product/1790794967/58274965430",
+            "tiktokShop": null,
+            "officialPage": "https://grivalle.com.br/magnesio-1"
+          }
+        },
+        "creatinaSkin": {
+          "script": "Creatina com colágeno e ácido hialurônico no mesmo pote faz sentido? Fui estudar a fórmula para entender a lógica.\nAntes de tudo: eu não sou profissional de saúde. O que eu faço aqui é explicar a composição, item por item, do jeito que está no rótulo.\nComeçando pela base. Creatina é um ingrediente muito usado por quem treina, como suporte para a rotina de exercícios. Nesta fórmula, são 3 g de creatina monohidratada por dose.\nAgora a parte que diferencia este produto de uma creatina comum. Junto da creatina, a fórmula traz colágeno, ácido hialurônico, vitamina C, zinco, cromo e glutationa. São ingredientes que muita gente já procura, separados, quando monta uma rotina de cuidado com a pele e de beleza.\nEntão a lógica do 7 em 1 é prática: em vez de vários potes e vários horários, um produto só reúne a frente do treino e a frente da rotina de cuidado. Isso não é promessa de resultado, é uma forma de organizar a rotina. Resultado de suplemento não se mede em prazo fechado, e qualquer vídeo que feche um prazo para você pode ser olhado com desconfiança.\nEsta é a Creatina Skin, da Grivalle. A dose é de 10 g por dia. O pote tem 300 g, o sabor é frutas vermelhas e o produto é sem glúten. Preparo simples, na água, uma vez por dia.\nE o aviso de sempre: quem usa medicação ou tem alguma condição de saúde pode conversar com um profissional antes de incluir um suplemento novo na rotina.\nTem kits a partir de R$99, na faixa de R$99 a R$420, conforme a quantidade. E a compra tem garantia de reembolso de 90 dias, que é uma condição para testar a rotina com mais tranquilidade, não uma promessa de efeito.\nDeixei o link promocional aqui no vídeo. Clica, confere a composição completa na página e vê se a proposta encaixa na sua rotina. No TikTok Shop, o caminho é a tag do produto no vídeo.",
+          "scriptLines": [
+            "Creatina com colágeno e ácido hialurônico no mesmo pote faz sentido? Fui estudar a fórmula para entender a lógica.",
+            "Antes de tudo: eu não sou profissional de saúde. O que eu faço aqui é explicar a composição, item por item, do jeito que está no rótulo.",
+            "Começando pela base. Creatina é um ingrediente muito usado por quem treina, como suporte para a rotina de exercícios. Nesta fórmula, são 3 g de creatina monohidratada por dose.",
+            "Agora a parte que diferencia este produto de uma creatina comum. Junto da creatina, a fórmula traz colágeno, ácido hialurônico, vitamina C, zinco, cromo e glutationa. São ingredientes que muita gente já procura, separados, quando monta uma rotina de cuidado com a pele e de beleza.",
+            "Então a lógica do 7 em 1 é prática: em vez de vários potes e vários horários, um produto só reúne a frente do treino e a frente da rotina de cuidado. Isso não é promessa de resultado, é uma forma de organizar a rotina. Resultado de suplemento não se mede em prazo fechado, e qualquer vídeo que feche um prazo para você pode ser olhado com desconfiança.",
+            "Esta é a Creatina Skin, da Grivalle. A dose é de 10 g por dia. O pote tem 300 g, o sabor é frutas vermelhas e o produto é sem glúten. Preparo simples, na água, uma vez por dia.",
+            "E o aviso de sempre: quem usa medicação ou tem alguma condição de saúde pode conversar com um profissional antes de incluir um suplemento novo na rotina.",
+            "Tem kits a partir de R$99, na faixa de R$99 a R$420, conforme a quantidade. E a compra tem garantia de reembolso de 90 dias, que é uma condição para testar a rotina com mais tranquilidade, não uma promessa de efeito.",
+            "Deixei o link promocional aqui no vídeo. Clica, confere a composição completa na página e vê se a proposta encaixa na sua rotina. No TikTok Shop, o caminho é a tag do produto no vídeo."
+          ],
+          "cta": "Deixei o link promocional aqui no vídeo. Clica, confere a composição completa na página e vê se a proposta encaixa na sua rotina. No TikTok Shop, o caminho é a tag do produto no vídeo.",
+          "assets": [
+            "close da embalagem",
+            "produto girando fundo limpo",
+            "beauty shot premium",
+            "clipe para CTA final"
+          ],
+          "affiliateLinks": {
+            "shopee": null,
+            "tiktokShop": null,
+            "officialPage": "https://grivalle.com.br/novacreatina-pink"
+          }
+        }
+      }
+    },
+    {
+      "id": "lista-rapida-04",
+      "name": "Lista Rápida na Tela",
+      "description": "Vídeo rápido com lista de textos na tela e pouca ou nenhuma fala. Cada cartão apresenta um ponto e o fechamento mostra o produto.",
+      "difficulty": "Gravação baixa, edição baixa para média",
+      "estimatedProductionMinutes": 22,
+      "referenceVideo": "https://vt.tiktok.com/ZSPoTGVtH/",
+      "thumbnail": null,
+      "recordingTutorial": null,
+      "editingTutorial": "tutorial-04-montar-broll-cta",
+      "recordingInstructions": [
+        "Gravar em vertical, 9:16, com o celular no tripé e espaço livre na parte superior do quadro para os textos entrarem na edição.",
+        "Fundo limpo e uma única superfície para o produto: mesa ou bancada sem outros potes aparecendo.",
+        "Ensaiar os gestos sem falar: apontar para cima, trazer o pote ao centro, mostrar a mão ou o copo, apontar para baixo no CTA.",
+        "Plano médio nos cartões com a criadora ou o criador e plano fechado do produto nos cartões de rótulo e de preparo.",
+        "Deixar a cabeça abaixo do terço superior do quadro, para o texto principal não cobrir o rosto.",
+        "Manter a mesma posição de câmera em todos os cartões. A troca rápida vem do corte, não de ângulos diferentes.",
+        "Gravar cada cartão como um clipe separado, com 2 segundos extras no início e no fim para a edição ter margem.",
+        "Gravar os gestos olhando para o ponto onde o texto vai entrar.",
+        "Gravar as falas opcionais separadas, uma vez cada, em tom curto e natural.",
+        "Gravar o plano fechado do rótulo e o plano final do CTA por último, com a melhor luz.",
+        "Expressão leve e ritmo rápido. Este formato vive de energia visual, não de explicação falada.",
+        "Nada de encenar sintoma, cansaço exagerado, transformação ou reação de efeito.",
+        "Se errar um gesto, regravar só o cartão.",
+        "MAG M7: gravar cápsulas na palma da mão e copo de água ao lado do pote.",
+        "Creatina Skin: gravar o preparo completo em copo transparente, da colher até a mistura pronta."
+      ],
+      "editingInstructions": [
+        "0:00 a 0:04 · Cartão 1, gancho. Texto grande entra com um corte seco ou um pop simples. Trilha já começa no ritmo final.",
+        "0:04 a 0:11 · Cartões de contexto e de fórmula. Um item da lista por batida, sem colocar a lista inteira de uma vez.",
+        "0:11 a 0:21 · Cartões de explicação e de dose. Close do rótulo sincronizado com o texto de apoio.",
+        "0:21 a 0:27 · Cartão de uso: cápsulas e água no MAG M7, preparo e prova na Creatina Skin.",
+        "0:27 a 0:35 · Fechamento e CTA. Preço ou condição fixos na tela por pelo menos 4 segundos e gesto de apontar para o link no último segundo.",
+        "Corte a cada troca de cartão, sempre na batida da trilha quando for possível.",
+        "Sem transição longa. Pop de texto e corte seco resolvem o formato.",
+        "Manter cada texto na tela tempo suficiente para leitura: mínimo de 2 segundos para texto curto e 3 segundos para lista.",
+        "Neste formato, o texto na tela é o roteiro. Revisar ortografia de todos os nomes técnicos antes de exportar.",
+        "Fonte grande, contraste alto e no máximo duas linhas por cartão, além da linha de apoio.",
+        "Não adicionar contagem regressiva, selo de desconto ou frase de urgência que não esteja no roteiro.",
+        "Trilha em destaque e fala opcional por cima, baixa e curta, só onde o roteiro indica.",
+        "Se a plataforma trocar a trilha, manter a mesma estrutura de cartões e tempos.",
+        "Alvo: 25 a 35 segundos. Não passar de 38 segundos. Se passar, cortar um cartão de contexto, nunca o cartão do rótulo, o de dose ou o CTA."
+      ],
+      "products": {
+        "magM7": {
+          "script": "Magnésio não é tudo igual\nExistem vários tipos de magnésio\nCada tipo é uma forma diferente do mesmo mineral\nMAG M7 · 7 tipos em 1 só\nBisglicinato · Dimalato · Citrato · Taurato · Cloreto · Malato · Ascorbato\nO magnésio contribui para:\nFunção muscular e neuromuscular · Metabolismo energético · Ossos e dentes · Equilíbrio dos eletrólitos\n60 cápsulas · 2 por dia\n181 mg de magnésio elementar por porção\nR$59 na Shopee\nKits: 2 por R$99 · 3 por R$139 · 5 por R$199\n(fala opcional) Olha isso antes de escolher um magnésio.\n(fala opcional) Link aqui no vídeo. Confere o rótulo completo lá.",
+          "scriptLines": [
+            "Magnésio não é tudo igual",
+            "Existem vários tipos de magnésio",
+            "Cada tipo é uma forma diferente do mesmo mineral",
+            "MAG M7 · 7 tipos em 1 só",
+            "Bisglicinato · Dimalato · Citrato · Taurato · Cloreto · Malato · Ascorbato",
+            "O magnésio contribui para:",
+            "Função muscular e neuromuscular · Metabolismo energético · Ossos e dentes · Equilíbrio dos eletrólitos",
+            "60 cápsulas · 2 por dia",
+            "181 mg de magnésio elementar por porção",
+            "R$59 na Shopee",
+            "Kits: 2 por R$99 · 3 por R$139 · 5 por R$199",
+            "(fala opcional) Olha isso antes de escolher um magnésio.",
+            "(fala opcional) Link aqui no vídeo. Confere o rótulo completo lá."
+          ],
+          "cta": "Clica no link do vídeo e confere a composição",
+          "assets": [
+            "produto girando fundo limpo",
+            "close da embalagem",
+            "produto na mesa",
+            "clipe para CTA final"
+          ],
+          "affiliateLinks": {
+            "shopee": "https://shopee.com.br/product/1790794967/58274965430",
+            "tiktokShop": null,
+            "officialPage": "https://grivalle.com.br/magnesio-1"
+          }
+        },
+        "creatinaSkin": {
+          "script": "Creatina 7 em 1 para a rotina dela\nDentro da fórmula:\nCreatina monohidratada 3 g · Colágeno · Ácido hialurônico · Vitamina C · Zinco · Cromo · Glutationa\nTreino + rotina de beleza\nUm pote só, uma dose por dia\n10 g por dia · Pote de 300 g\nSabor frutas vermelhas · Sem glúten\nPreparo rápido, sabor leve\nKits a partir de R$99\nFaixa de R$99 a R$420 · Garantia de reembolso de 90 dias\n(fala opcional) Olha o que vem nesse pote.\n(fala opcional) Link aqui no vídeo. Confere a composição completa lá.",
+          "scriptLines": [
+            "Creatina 7 em 1 para a rotina dela",
+            "Dentro da fórmula:",
+            "Creatina monohidratada 3 g · Colágeno · Ácido hialurônico · Vitamina C · Zinco · Cromo · Glutationa",
+            "Treino + rotina de beleza",
+            "Um pote só, uma dose por dia",
+            "10 g por dia · Pote de 300 g",
+            "Sabor frutas vermelhas · Sem glúten",
+            "Preparo rápido, sabor leve",
+            "Kits a partir de R$99",
+            "Faixa de R$99 a R$420 · Garantia de reembolso de 90 dias",
+            "(fala opcional) Olha o que vem nesse pote.",
+            "(fala opcional) Link aqui no vídeo. Confere a composição completa lá."
+          ],
+          "cta": "Clica no link do vídeo e vê os kits",
+          "assets": [
+            "produto girando fundo limpo",
+            "close da embalagem",
+            "apresentação lifestyle",
+            "beauty shot premium",
+            "clipe para CTA final"
+          ],
+          "affiliateLinks": {
+            "shopee": null,
+            "tiktokShop": null,
+            "officialPage": "https://grivalle.com.br/novacreatina-pink"
+          }
+        }
+      }
+    }
+  ]
+}

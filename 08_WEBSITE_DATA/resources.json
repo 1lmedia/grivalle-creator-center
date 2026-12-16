@@ -1,0 +1,57 @@
+{
+  "resources": [
+    {
+      "id": "biblioteca-mag-m7",
+      "title": "Biblioteca de Referências MAG M7",
+      "type": "google_doc",
+      "url": "https://docs.google.com/document/d/1MK29DCbd4Hi0tBpFzOE1AP_JX1MwCTw_Wdq1-_kr5oI/edit?usp=sharing"
+    },
+    {
+      "id": "biblioteca-creatina-skin",
+      "title": "Biblioteca de Referências Creatina Skin",
+      "type": "google_doc",
+      "url": "https://docs.google.com/document/d/1Pn6W62aqJ5IbULVSKMBkXNTgLFVwL3H4F8jgEE-DStk/edit?usp=sharing"
+    },
+    {
+      "id": "calculadora-violacao",
+      "title": "Calculadora de Violação do TikTok Shop",
+      "type": "tool",
+      "url": null,
+      "note": "Ferramenta interna da operação com os 10 critérios de compliance usados nos kits. Ver 07_REFERENCES/criterios-compliance.md."
+    },
+    {
+      "id": "biblioteca-anuncios-br",
+      "title": "Biblioteca de Anúncios, magnésio, Brasil",
+      "type": "ads_library",
+      "url": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=BR&is_targeted_country=false&media_type=video&q=magn%C3%A9sio%20c%C3%A1psulas&search_type=keyword_unordered&sort_data[mode]=total_impressions&sort_data[direction]=desc",
+      "accessStatus": "bloqueado na coleta por leitura de texto, precisa de navegador ao vivo"
+    },
+    {
+      "id": "biblioteca-anuncios-us-mag",
+      "title": "Biblioteca de Anúncios, magnesium, EUA",
+      "type": "ads_library",
+      "url": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=video&q=magnesium%20capsules&search_type=keyword_unordered&sort_data[direction]=desc&sort_data[mode]=total_impressions",
+      "accessStatus": "bloqueado na coleta por leitura de texto, precisa de navegador ao vivo"
+    },
+    {
+      "id": "biblioteca-anuncios-us-creatina",
+      "title": "Biblioteca de Anúncios, creatine collagen, EUA",
+      "type": "ads_library",
+      "url": "https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&is_targeted_country=false&media_type=all&q=creatine%20collagen&search_type=keyword_unordered&sort_data[direction]=desc&sort_data[mode]=total_impressions",
+      "accessStatus": "bloqueado na coleta por leitura de texto, precisa de navegador ao vivo"
+    },
+    {
+      "id": "miniaula-youtube",
+      "title": "Miniaula: Como encontrar roteiros que vendem milhões",
+      "type": "video",
+      "url": "https://youtu.be/oXWMzAfE_Uw"
+    },
+    {
+      "id": "motion-mag-m7-drive",
+      "title": "Pasta no Drive: MAG M7 Videos Motion (14 vídeos prontos)",
+      "type": "footage_folder",
+      "url": null,
+      "note": "Detalhes em 04_PRODUCT_FOOTAGE/inventario-existente.md."
+    }
+  ]
+}

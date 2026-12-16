@@ -1,0 +1,32 @@
+{
+  "brand": {
+    "name": "Grivalle",
+    "logo": {
+      "file": "01_BRAND/logo_grivalle-supplements_white.png",
+      "source": "https://1lmedia.github.io/affiliate-acquisition/images/logo_grivalle-supplements_white.png",
+      "format": "PNG 400x400, arte branca sobre fundo preto",
+      "transparentVersion": null
+    },
+    "colors": [
+      {
+        "name": "Azul royal Magnésio",
+        "hex": null,
+        "status": "observada no CRM do usuário, HEX não verificado"
+      },
+      {
+        "name": "Rosa Creatina Skin",
+        "hex": null,
+        "status": "observada no CRM do usuário, HEX não verificado"
+      }
+    ],
+    "typography": null,
+    "officialSite": "https://grivalle.com.br",
+    "socials": {
+      "instagram": null,
+      "tiktok": null,
+      "facebook": null,
+      "youtube": null
+    },
+    "detailFile": "01_BRAND/identidade.md"
+  }
+}

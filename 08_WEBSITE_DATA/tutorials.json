@@ -1,0 +1,91 @@
+{
+  "tutorials": [
+    {
+      "id": "miniaula-roteiros",
+      "title": "Miniaula: Como encontrar roteiros que vendem milhões",
+      "status": "existing",
+      "url": "https://youtu.be/oXWMzAfE_Uw",
+      "objective": "Ensinar o afiliado a encontrar e adaptar referências de roteiro.",
+      "estimatedMinutes": null,
+      "format": "video",
+      "kits": [
+        "dialogo-01",
+        "teste-review-02",
+        "especialista-03",
+        "lista-rapida-04"
+      ]
+    },
+    {
+      "id": "tutorial-01-gravar-dialogo",
+      "title": "Gravar o diálogo de dois personagens",
+      "status": "to_record",
+      "url": null,
+      "objective": "Gravar os dois personagens com diferenciação visual e ordem certa de falas.",
+      "estimatedMinutes": null,
+      "format": "camera",
+      "narrationScript": "completo em 05_TUTORIALS/plano-tutoriais.md",
+      "kits": [
+        "dialogo-01"
+      ]
+    },
+    {
+      "id": "tutorial-02-editar-dialogo",
+      "title": "Editar o diálogo de dois personagens",
+      "status": "to_record",
+      "url": null,
+      "objective": "Alternar as falas, legendar as duas vozes e fechar o vídeo do formato diálogo.",
+      "estimatedMinutes": null,
+      "format": "screen_recording",
+      "narrationScript": "completo em 05_TUTORIALS/plano-tutoriais.md",
+      "kits": [
+        "dialogo-01"
+      ]
+    },
+    {
+      "id": "tutorial-03-apresentar-produto",
+      "title": "Apresentar o produto na câmera sem ler o roteiro",
+      "status": "to_record",
+      "url": null,
+      "objective": "Apresentar e testar o produto na câmera com naturalidade.",
+      "estimatedMinutes": null,
+      "format": "camera",
+      "narrationScript": "estrutura em 05_TUTORIALS/plano-tutoriais.md",
+      "kits": [
+        "teste-review-02",
+        "especialista-03"
+      ]
+    },
+    {
+      "id": "tutorial-04-montar-broll-cta",
+      "title": "Montar o vídeo com os clipes de produto e a chamada final",
+      "status": "to_record",
+      "url": null,
+      "objective": "Inserir os clipes oficiais de produto e o CTA final na edição.",
+      "estimatedMinutes": null,
+      "format": "screen_recording",
+      "narrationScript": "estrutura em 05_TUTORIALS/plano-tutoriais.md",
+      "kits": [
+        "dialogo-01",
+        "teste-review-02",
+        "especialista-03",
+        "lista-rapida-04"
+      ]
+    },
+    {
+      "id": "tutorial-05-revisar-video",
+      "title": "Revisar o vídeo antes de postar",
+      "status": "to_record",
+      "url": null,
+      "objective": "Conferir compliance, link e tag do produto antes de publicar.",
+      "estimatedMinutes": null,
+      "format": "screen_recording",
+      "narrationScript": "estrutura em 05_TUTORIALS/plano-tutoriais.md",
+      "kits": [
+        "dialogo-01",
+        "teste-review-02",
+        "especialista-03",
+        "lista-rapida-04"
+      ]
+    }
+  ]
+}

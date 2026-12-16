@@ -1,0 +1,49 @@
+{
+  "affiliateLinks": {
+    "shopeeMagM7": {
+      "productUrl": "https://shopee.com.br/product/1790794967/58274965430",
+      "commissionPercent": 15,
+      "steps": [
+        "Abra o produto pelo link do produto na Shopee.",
+        "Toque no ícone de compartilhar, no topo da página.",
+        "Toque no banner COMISSÃO EXTRA, que mostra a sua porcentagem em laranja.",
+        "Copie o seu link promocional nessa tela.",
+        "Confira se a porcentagem de comissão aparece corretamente antes de divulgar."
+      ],
+      "commonMistakes": [
+        "Tocar no botão simples de copiar link em vez do banner COMISSÃO EXTRA.",
+        "Procurar o produto pelo código na plataforma de afiliados. Produtos de campanha direcionada podem não aparecer na busca.",
+        "A Shopee pode somar uma camada própria de comissão, então o banner pode mostrar acima da taxa da campanha."
+      ],
+      "screenshots": null,
+      "detailFile": "06_AFFILIATE_LINKS/shopee-mag-m7.md"
+    },
+    "tiktokShopTag": {
+      "productUrl": null,
+      "stepsFile": "06_AFFILIATE_LINKS/tiktok-shop-marca-produto.md",
+      "note": "Adicionar o link do produto pelo centro de afiliados e conferir a tag no vídeo antes de postar. Fixar produto em vídeo gravado não foi verificado para o Brasil."
+    },
+    "distribution": {
+      "instagram": {
+        "file": "06_AFFILIATE_LINKS/distribuicao-instagram.md",
+        "rules": [
+          "Link promocional da Shopee pode ser divulgado no Instagram, sem mínimo de seguidores."
+        ]
+      },
+      "facebook": {
+        "file": "06_AFFILIATE_LINKS/distribuicao-facebook.md",
+        "rules": [
+          "Link promocional da Shopee pode ser divulgado no Facebook, sem mínimo de seguidores.",
+          "Regras de grupos são definidas pelos administradores de cada grupo."
+        ]
+      },
+      "youtubeShorts": {
+        "file": "06_AFFILIATE_LINKS/distribuicao-youtube.md",
+        "rules": [
+          "Links na descrição e nos comentários de Shorts não são clicáveis desde 31 de agosto de 2023.",
+          "Usar o recurso de vídeo relacionado do Shorts para levar ao vídeo longo ou à página com o link."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+Abra index.html diretamente. Dados originais preservados em 08_WEBSITE_DATA; a página incorpora uma cópia para funcionar offline. Ao atualizar JSON, atualize também DATA no HTML. Roteiros fornecidos não foram aprovados independentemente. Review exige produto físico. Não publicar preços sem conferir. Sem integração CRM.
