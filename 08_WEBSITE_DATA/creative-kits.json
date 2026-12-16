@@ -107,7 +107,8 @@
             "officialPage": "https://grivalle.com.br/novacreatina-pink"
           }
         }
-      }
+      },
+      "localVideo": null
     },
     {
       "id": "teste-review-02",
@@ -206,7 +207,8 @@
             "officialPage": "https://grivalle.com.br/novacreatina-pink"
           }
         }
-      }
+      },
+      "localVideo": "videos/ref-formato-02-teste-review.mp4"
     },
     {
       "id": "especialista-03",
@@ -305,7 +307,8 @@
             "officialPage": "https://grivalle.com.br/novacreatina-pink"
           }
         }
-      }
+      },
+      "localVideo": "videos/ref-formato-03-especialista.mp4"
     },
     {
       "id": "lista-rapida-04",
@@ -411,7 +414,8 @@
             "officialPage": "https://grivalle.com.br/novacreatina-pink"
           }
         }
-      }
+      },
+      "localVideo": "videos/ref-formato-04-lista-rapida.mp4"
     }
   ]
 }
