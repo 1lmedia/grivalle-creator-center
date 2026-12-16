@@ -207,6 +207,7 @@
     </div>
     <div class="stack">
       <button class="btn ghost" onclick="copyScript()">Copiar roteiro</button>
+      <button class="btn ghost" onclick="openTele()">Ler no teleprompter</button>
       <button class="btn green" onclick="complete(2)">Já peguei o roteiro</button>
       <button class="btn next" id="next2" disabled onclick="go(3)">Próxima fase</button>
     </div>
@@ -256,6 +257,8 @@
         <li>Use os clipes oficiais do produto no lugar das suas cenas que faltarem.</li>
       </ul>
       <div class="stack">
+        <a class="btn ghost" href="https://www.capcut.com/" target="_blank" rel="noopener">Abrir o CapCut</a>
+        <a class="btn ghost" href="https://play.google.com/store/search?q=Edits%20Instagram&c=apps" target="_blank" rel="noopener">Abrir o Edits</a>
         <a class="btn ghost" href="videos/ref-formato-02-teste-review.mp4" download>Baixar o vídeo de referência</a>
       </div>
     </div>
@@ -383,6 +386,39 @@
     copyText('ROTEIRO MAG M7 · TESTE E REVIEW\n\n' + lines.join('\n\n'), 'copyMsg');
     complete(2);
   }
+  var teleTimer=null, teleSpeedVal=2, telePlaying=false;
+  function openTele() {
+    var box=document.getElementById('teleScroll');
+    box.innerHTML='';
+    document.querySelectorAll('#scriptBox .scene p').forEach(function(p){
+      var d=document.createElement('p');
+      d.textContent=p.textContent;
+      d.style.cssText='font-size:30px;line-height:1.55;color:#fff;margin:0 0 42px;font-weight:600';
+      box.appendChild(d);
+    });
+    var t=document.getElementById('tele');
+    t.style.display='flex';
+    box.scrollTop=0;
+    telePlaying=true;
+    document.getElementById('telePlay').textContent='Pausar';
+    teleStart();
+  }
+  function teleStart() {
+    teleStop();
+    teleTimer=setInterval(function(){
+      var box=document.getElementById('teleScroll');
+      box.scrollTop+=teleSpeedVal;
+      if (box.scrollTop+box.clientHeight>=box.scrollHeight-4) teleToggle();
+    },40);
+  }
+  function teleStop() { if (teleTimer) { clearInterval(teleTimer); teleTimer=null; } }
+  function teleToggle() {
+    telePlaying=!telePlaying;
+    document.getElementById('telePlay').textContent=telePlaying?'Pausar':'Rolar';
+    if (telePlaying) teleStart(); else teleStop();
+  }
+  function teleSpeed(d) { teleSpeedVal=Math.min(6,Math.max(1,teleSpeedVal+d)); }
+  function closeTele() { teleStop(); telePlaying=false; document.getElementById('tele').style.display='none'; }
   function finishMission() {
     var v = document.getElementById('videoUrl').value.trim();
     var err = document.getElementById('urlErr');
@@ -438,5 +474,14 @@
   document.getElementById('refVideo').addEventListener('play', function() { complete(1); });
   render();
 </script>
+<div id="tele" style="display:none;position:fixed;inset:0;background:#000;z-index:60;flex-direction:column">
+  <div id="teleScroll" style="flex:1;overflow-y:auto;padding:38vh 22px 45vh"></div>
+  <div style="display:flex;gap:8px;padding:12px;background:#0b1220">
+    <button class="btn green" id="telePlay" onclick="teleToggle()" style="flex:1">Pausar</button>
+    <button class="btn ghost" onclick="teleSpeed(-1)" style="flex:0 0 64px">Lento</button>
+    <button class="btn ghost" onclick="teleSpeed(1)" style="flex:0 0 64px">Rápido</button>
+    <button class="btn ghost" onclick="closeTele()" style="flex:0 0 64px">Fechar</button>
+  </div>
+</div>
 </body>
 </html>
