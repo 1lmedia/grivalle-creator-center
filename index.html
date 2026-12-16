@@ -105,45 +105,13 @@
   .compliance { color: var(--mut); font-size: 14px; font-weight: 600; line-height: 1.5; text-align: center; margin-top: 8px; }
   .copied { color: var(--green-dark); font-size: 15px; text-align: center; min-height: 20px; margin-top: 8px; font-weight: 800; }
 
-  /* Phase 3: animated phone */
-  .stage { display: grid; place-items: center; padding: 8px 0 4px; }
-  .phone { width: 210px; height: 373px; border-radius: 32px; border: 4px solid var(--ink); background: linear-gradient(180deg, #bfe3ff, #eaf7ff);
-    position: relative; overflow: hidden; box-shadow: 0 10px 0 rgba(22,50,79,.18), 0 22px 40px rgba(22,50,79,.22); }
-  .phone .notch { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 74px; height: 16px; border-radius: 99px; background: var(--ink); z-index: 5; }
-  .table { position: absolute; left: 0; right: 0; bottom: 0; height: 96px; background: #ffd98a; border-top: 4px solid #f0b95a; }
-  .jar { position: absolute; left: 50%; bottom: 92px; width: 104px; height: 128px; margin-left: -52px;
-    animation: jarSeq 9s ease-in-out infinite; transform-origin: 50% 100%; }
-  @keyframes jarSeq {
-    0%, 12% { transform: translateY(0) rotate(0deg); }
-    22%, 34% { transform: translateY(0) rotate(360deg); }
-    46% { transform: translateY(-8px) rotate(360deg); }
-    58%, 100% { transform: translateY(0) rotate(360deg); }
-  }
-  .jar .body { position: absolute; inset: 22px 0 0 0; background: linear-gradient(160deg, var(--blue), #173a8f); border-radius: 14px 14px 18px 18px; border: 3px solid var(--ink); border-top: 0; }
-  .jar .label { position: absolute; left: 8px; right: 8px; top: 52px; background: #fff; color: var(--ink); border-radius: 10px; border: 2px solid var(--ink);
-    padding: 6px 4px; text-align: center; font-weight: 900; font-size: 13px; line-height: 1.2;
-    animation: labelZoom 9s ease-in-out infinite; }
-  .jar .label small { display: block; font-size: 9px; font-weight: 800; color: var(--blue); letter-spacing: 1px; }
-  @keyframes labelZoom { 0%, 62% { transform: scale(1); } 74%, 88% { transform: scale(1.28); } 100% { transform: scale(1); } }
-  .jar .lid { position: absolute; left: 6px; right: 6px; top: 0; height: 26px; background: #fff; border: 3px solid var(--ink); border-radius: 10px;
-    animation: lidOff 9s ease-in-out infinite; }
-  @keyframes lidOff { 0%, 44% { transform: translate(0,0) rotate(0); opacity: 1; }
-    56%, 88% { transform: translate(64px,-38px) rotate(38deg); opacity: 1; } 100% { transform: translate(0,0) rotate(0); } }
-  .caps { position: absolute; left: 50%; bottom: 216px; width: 130px; margin-left: -65px; display: flex; justify-content: space-between; z-index: 3; }
-  .caps i { width: 30px; height: 15px; border-radius: 99px; border: 2px solid var(--ink); background: linear-gradient(90deg, #fff 50%, var(--blue2) 50%);
-    opacity: 0; animation: capDrop 9s ease-in-out infinite; }
-  .caps i:nth-child(2) { animation-delay: .25s; } .caps i:nth-child(3) { animation-delay: .5s; }
-  @keyframes capDrop { 0%, 54% { opacity: 0; transform: translateY(-16px) rotate(0); }
-    62%, 88% { opacity: 1; transform: translateY(26px) rotate(50deg); } 100% { opacity: 0; } }
-  .caption { position: absolute; left: 10px; right: 10px; bottom: 108px; text-align: center; z-index: 4;
-    font-weight: 900; font-size: 14px; color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 12px; padding: 6px 4px;
-    animation: capText 9s steps(1) infinite; }
-  @keyframes capText { 0% { } }
   .bullets { list-style: none; display: grid; gap: 10px; margin-top: 16px; }
   .bullets li { background: #fff; border: 3px solid var(--card-line); border-radius: 16px; padding: 13px 15px; font-size: 16px; font-weight: 600; line-height: 1.45; color: var(--ink); display: flex; gap: 10px; }
   .bullets li::before { content: ""; flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--blue); margin-top: 6px; }
+  .bullets.numlist li::before { display: none; }
+  .bullets li b { color: var(--blue); font-weight: 900; }
 
-  /* Phase 4: timeline */
+  /* Phase 5: timeline */
   .timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 4px; }
   .tblock { background: #f2f5fa; border: 3px solid var(--ghost-line); border-radius: 18px; padding: 16px 6px; text-align: center;
     font-weight: 900; font-size: 15px; color: #93a5bb; transition: all .35s cubic-bezier(.34,1.5,.64,1); }
@@ -155,7 +123,7 @@
     background: repeating-linear-gradient(45deg, var(--green) 0 12px, #67d811 12px 24px);
     animation: stripes 0.8s linear infinite; transition: width .4s; }
 
-  /* Phase 5: one step per screen */
+  /* Phase 6: one step per screen */
   .stepwrap { text-align: center; padding: 6px 0 2px; }
   .bignum { width: 112px; height: 112px; border-radius: 50%; margin: 8px auto 18px; display: grid; place-items: center; position: relative;
     background: var(--blue); box-shadow: 0 8px 0 var(--blue-dark); color: #fff; font-size: 56px; font-weight: 900;
@@ -169,7 +137,7 @@
   @keyframes tapPulse { 0% { transform: scale(.5); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
   .bannerx { color: var(--orange); font-weight: 900; letter-spacing: .5px; }
 
-  /* Phase 6 */
+  /* Phase 7 */
   input[type="url"] { width: 100%; min-height: 58px; border-radius: 18px; border: 3px solid var(--ghost-line);
     background: #fff; color: var(--ink); font-size: 17px; font-weight: 600; padding: 14px 16px; outline: none; }
   input[type="url"]:focus { border-color: var(--blue); }
@@ -213,8 +181,8 @@
       <span id="starCount">0</span>
     </div>
   </div>
-  <div class="fase" id="faseLabel">Fase 1 de 6</div>
-  <div class="dots" id="dots"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  <div class="fase" id="faseLabel">Fase 1 de 7</div>
+  <div class="dots" id="dots"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
 
   <!-- FASE 1 -->
   <section class="screen" id="s1">
@@ -225,81 +193,98 @@
     </div>
     <div class="stack">
       <button class="btn green" onclick="complete(1)">Já assisti</button>
-      <button class="btn next" id="next1" disabled onclick="go('m2a')">Próxima fase</button>
+      <button class="btn next" id="next1" disabled onclick="go('s2')">Próxima fase</button>
     </div>
   </section>
 
-  <!-- FASE 2 · CENA 1 -->
-  <section class="screen" id="m2a">
+
+  <!-- FASE 2 -->
+  <section class="screen" id="s2">
     <div class="card">
-      <div class="lvl"><div class="num">2</div><div><h2>ROTEIRO</h2><p>Pronto para gravar. É só ler e adaptar com a sua voz.</p></div></div>
+      <div class="lvl"><div class="num">2</div><div><h2>BAIXE O VÍDEO DO PRODUTO</h2><p>O clipe oficial do MAG M7, pronto para usar na edição.</p></div></div>
+      <video controls playsinline loop muted preload="metadata" src="videos/produto-mag-m7-broll.mp4"></video>
+      <p class="oneline">Você vai colocar este vídeo por cima da sua gravação na edição.</p>
+      <div class="stack">
+        <a class="btn" href="videos/produto-mag-m7-broll.mp4" download>Baixar o vídeo do produto</a>
+      </div>
+    </div>
+    <div class="stack">
+      <button class="btn green" onclick="complete(2)">Já baixei</button>
+      <button class="btn next" id="next2" disabled onclick="go('m3a')">Próxima fase</button>
+    </div>
+  </section>
+
+  <!-- FASE 3 · CENA 1 -->
+  <section class="screen" id="m3a">
+    <div class="card">
+      <div class="lvl"><div class="num">3</div><div><h2>ROTEIRO</h2><p>Pronto para gravar. É só ler e adaptar com a sua voz.</p></div></div>
       <div class="micro"><span class="pill">Cena 1 de 6</span><div class="mdots"><b class="on"></b><b></b><b></b><b></b><b></b><b></b></div></div>
       <div class="scene big"><div class="tag">Cena 1 · Gancho</div><p>"Chegou o magnésio 7 em 1 da Grivalle. Vou abrir aqui com você e ler o rótulo inteiro, sem pular nada."</p></div>
     </div>
     <div class="stack">
-      <button class="btn" onclick="go('m2b')">Continuar</button>
+      <button class="btn" onclick="go('m3b')">Continuar</button>
     </div>
   </section>
 
-  <!-- FASE 2 · CENA 2 -->
-  <section class="screen" id="m2b">
+  <!-- FASE 3 · CENA 2 -->
+  <section class="screen" id="m3b">
     <div class="card">
       <div class="micro"><span class="pill">Cena 2 de 6</span><div class="mdots"><b class="done"></b><b class="on"></b><b></b><b></b><b></b><b></b></div></div>
       <div class="scene big"><div class="tag">Cena 2 · Embalagem</div><p>"Primeiro, a embalagem. Pote com 60 cápsulas. Aqui na frente já está o nome, MAG M7."</p></div>
     </div>
     <div class="stack">
-      <button class="btn" onclick="go('m2c')">Continuar</button>
+      <button class="btn" onclick="go('m3c')">Continuar</button>
     </div>
   </section>
 
-  <!-- FASE 2 · CENA 3 -->
-  <section class="screen" id="m2c">
+  <!-- FASE 3 · CENA 3 -->
+  <section class="screen" id="m3c">
     <div class="card">
       <div class="micro"><span class="pill">Cena 3 de 6</span><div class="mdots"><b class="done"></b><b class="done"></b><b class="on"></b><b></b><b></b><b></b></div></div>
       <div class="scene big"><div class="tag">Cena 3 · Abertura</div><p>"Abrindo aqui. Cápsulas em tamanho comum, sem cheiro forte ao abrir o pote. A indicação do rótulo é de 2 cápsulas por dia."</p></div>
     </div>
     <div class="stack">
-      <button class="btn" onclick="go('m2d')">Continuar</button>
+      <button class="btn" onclick="go('m3d')">Continuar</button>
     </div>
   </section>
 
-  <!-- FASE 2 · CENA 4 -->
-  <section class="screen" id="m2d">
+  <!-- FASE 3 · CENA 4 -->
+  <section class="screen" id="m3d">
     <div class="card">
       <div class="micro"><span class="pill">Cena 4 de 6</span><div class="mdots"><b class="done"></b><b class="done"></b><b class="done"></b><b class="on"></b><b></b><b></b></div></div>
       <div class="scene big"><div class="tag">Cena 4 · Rótulo</div><p>"Agora a parte que interessa. São 7 tipos de magnésio em um produto só: bisglicinato, dimalato, citrato, taurato, cloreto, malato e ascorbato. Por porção, são 181 mg de magnésio elementar."</p></div>
     </div>
     <div class="stack">
-      <button class="btn" onclick="go('m2e')">Continuar</button>
+      <button class="btn" onclick="go('m3e')">Continuar</button>
     </div>
   </section>
 
-  <!-- FASE 2 · CENA 5 -->
-  <section class="screen" id="m2e">
+  <!-- FASE 3 · CENA 5 -->
+  <section class="screen" id="m3e">
     <div class="card">
       <div class="micro"><span class="pill">Cena 5 de 6</span><div class="mdots"><b class="done"></b><b class="done"></b><b class="done"></b><b class="done"></b><b class="on"></b><b></b></div></div>
       <div class="scene big"><div class="tag">Cena 5 · Explicação</div><p>"O magnésio é um mineral que participa de funções básicas do corpo. Contribui para a função muscular e neuromuscular, para o metabolismo energético, para a formação de ossos e dentes e para o equilíbrio dos eletrólitos."</p></div>
     </div>
     <div class="stack">
-      <button class="btn" onclick="go('m2f')">Continuar</button>
+      <button class="btn" onclick="go('m3f')">Continuar</button>
     </div>
   </section>
 
-  <!-- FASE 2 · CENA 6 -->
-  <section class="screen" id="m2f">
+  <!-- FASE 3 · CENA 6 -->
+  <section class="screen" id="m3f">
     <div class="card">
       <div class="micro"><span class="pill">Cena 6 de 6</span><div class="mdots"><b class="done"></b><b class="done"></b><b class="done"></b><b class="done"></b><b class="done"></b><b class="on"></b></div></div>
       <div class="scene big"><div class="tag">Cena 6 · Fechamento</div><p>"Na Shopee, o pote sai por R$59. Tem kit com 2 por R$99, 3 por R$139 e 5 por R$199. Deixei o link promocional aqui. Clica, confere o rótulo completo na página e vê se encaixa na sua rotina."</p></div>
     </div>
     <div class="stack">
-      <button class="btn" onclick="go('m2g')">Continuar</button>
+      <button class="btn" onclick="go('m3g')">Continuar</button>
     </div>
   </section>
 
-  <!-- FASE 2 · ROTEIRO COMPLETO -->
-  <section class="screen" id="m2g">
+  <!-- FASE 3 · ROTEIRO COMPLETO -->
+  <section class="screen" id="m3g">
     <div class="card">
-      <div class="lvl"><div class="num">2</div><div><h2>ROTEIRO</h2><p>Pronto para gravar. É só ler e adaptar com a sua voz.</p></div></div>
+      <div class="lvl"><div class="num">3</div><div><h2>ROTEIRO</h2><p>Pronto para gravar. É só ler e adaptar com a sua voz.</p></div></div>
       <div id="scriptBox">
         <div class="scene"><div class="tag">Cena 1 · Gancho</div><p>"Chegou o magnésio 7 em 1 da Grivalle. Vou abrir aqui com você e ler o rótulo inteiro, sem pular nada."</p></div>
         <div class="scene"><div class="tag">Cena 2 · Embalagem</div><p>"Primeiro, a embalagem. Pote com 60 cápsulas. Aqui na frente já está o nome, MAG M7."</p></div>
@@ -309,45 +294,51 @@
         <div class="scene"><div class="tag">Cena 6 · Fechamento</div><p>"Na Shopee, o pote sai por R$59. Tem kit com 2 por R$99, 3 por R$139 e 5 por R$199. Deixei o link promocional aqui. Clica, confere o rótulo completo na página e vê se encaixa na sua rotina."</p></div>
       </div>
       <p class="compliance">Fale só do rótulo e da sua experiência com o produto. Nada de promessa de efeito no corpo.</p>
+      <p class="compliance">Cole o roteiro no teleprompter do CapCut ou do Edits.</p>
       <div class="copied" id="copyMsg"></div>
     </div>
     <div class="stack">
       <button class="btn" onclick="copyScript()">Copiar roteiro</button>
-      <button class="btn ghost" onclick="openTele()">Ler no teleprompter</button>
-      <button class="btn green" onclick="complete(2)">Já peguei o roteiro</button>
-      <button class="btn next" id="next2" disabled onclick="go('s3')">Próxima fase</button>
-    </div>
-  </section>
-
-  <!-- FASE 3 -->
-  <section class="screen" id="s3">
-    <div class="card">
-      <div class="lvl"><div class="num">3</div><div><h2>GRAVE</h2><p>Olhe a animação. É exatamente essa ordem.</p></div></div>
-      <div class="stage">
-        <div class="phone">
-          <div class="notch"></div>
-          <div class="caps"><i></i><i></i><i></i></div>
-          <div class="jar"><div class="lid"></div><div class="body"></div><div class="label">MAG M7<small>MAGNÉSIO 7 EM 1</small></div></div>
-          <div class="caption" id="stageCaption">1 · Mostre o pote</div>
-          <div class="table"></div>
-        </div>
-      </div>
-      <ul class="bullets">
-        <li>Celular na vertical, mesa limpa, luz de frente.</li>
-        <li>Grave na ordem: gancho, giro, abertura, rótulo, uso, fechamento.</li>
-        <li>Sem pote ainda? Grave com as imagens oficiais da fase 4.</li>
-      </ul>
-    </div>
-    <div class="stack">
-      <button class="btn green" onclick="complete(3)">Entendi, vou gravar</button>
+      <button class="btn green" onclick="complete(3)">Já peguei o roteiro</button>
       <button class="btn next" id="next3" disabled onclick="go('m4a')">Próxima fase</button>
     </div>
   </section>
 
-  <!-- FASE 4 · LINHA DO TEMPO -->
+  <!-- FASE 4 · ABRA O EDITOR -->
   <section class="screen" id="m4a">
     <div class="card">
-      <div class="lvl"><div class="num">4</div><div><h2>MONTE</h2><p>Seis blocos, nessa ordem, e o vídeo está pronto.</p></div></div>
+      <div class="lvl"><div class="num">4</div><div><h2>GRAVE NO EDITOR</h2><p>A gravação acontece dentro do app de edição.</p></div></div>
+      <div class="micro"><span class="pill">Parte 1 de 2</span><div class="mdots"><b class="on"></b><b></b></div></div>
+      <div class="stack" style="margin-top:0">
+        <a class="btn" href="https://www.capcut.com/" target="_blank" rel="noopener">Abrir o CapCut</a>
+        <a class="btn ghost" href="https://play.google.com/store/search?q=Edits%20Instagram&c=apps" target="_blank" rel="noopener">Abrir o Edits</a>
+      </div>
+    </div>
+    <div class="stack">
+      <button class="btn" onclick="go('m4b')">Continuar</button>
+    </div>
+  </section>
+
+  <!-- FASE 4 · PASSOS DA GRAVACAO -->
+  <section class="screen" id="m4b">
+    <div class="card">
+      <div class="micro"><span class="pill">Parte 2 de 2</span><div class="mdots"><b class="done"></b><b class="on"></b></div></div>
+      <ul class="bullets numlist">
+        <li><b>1.</b> Cole o roteiro no teleprompter do app.</li>
+        <li><b>2.</b> Grave cena por cena, lendo o teleprompter.</li>
+        <li><b>3.</b> Volte aqui quando terminar de gravar.</li>
+      </ul>
+    </div>
+    <div class="stack">
+      <button class="btn green" onclick="complete(4)">Gravei tudo</button>
+      <button class="btn next" id="next4" disabled onclick="go('m5a')">Próxima fase</button>
+    </div>
+  </section>
+
+  <!-- FASE 5 · LINHA DO TEMPO -->
+  <section class="screen" id="m5a">
+    <div class="card">
+      <div class="lvl"><div class="num">5</div><div><h2>MONTE E EXPORTE</h2><p>Seis blocos, nessa ordem, e o vídeo está pronto.</p></div></div>
       <div class="micro"><span class="pill">Parte 1 de 2</span><div class="mdots"><b class="on"></b><b></b></div></div>
       <div class="timeline" id="timeline">
         <div class="tblock"><small>Cena 1</small>Gancho</div>
@@ -366,30 +357,30 @@
       <a class="minilink" href="videos/ref-formato-02-teste-review.mp4" download>Baixar o vídeo de referência</a>
     </div>
     <div class="stack">
-      <button class="btn" onclick="go('m4b')">Continuar</button>
+      <button class="btn" onclick="go('m5b')">Continuar</button>
     </div>
   </section>
 
-  <!-- FASE 4 · ABRA SEU EDITOR -->
-  <section class="screen" id="m4b">
+  <!-- FASE 5 · EXPORTE -->
+  <section class="screen" id="m5b">
     <div class="card">
-      <div class="lvl"><div class="num">4</div><div><h2>ABRA SEU EDITOR</h2><p>Escolha o app que você já usa.</p></div></div>
       <div class="micro"><span class="pill">Parte 2 de 2</span><div class="mdots"><b class="done"></b><b class="on"></b></div></div>
-      <div class="stack" style="margin-top:0">
-        <a class="btn" href="https://www.capcut.com/" target="_blank" rel="noopener">Abrir o CapCut</a>
-        <a class="btn ghost" href="https://play.google.com/store/search?q=Edits%20Instagram&c=apps" target="_blank" rel="noopener">Abrir o Edits</a>
-      </div>
+      <ul class="bullets numlist">
+        <li><b>1.</b> Corte as cenas na ordem do roteiro.</li>
+        <li><b>2.</b> Coloque o vídeo do produto por cima (overlay) na cena do rótulo.</li>
+        <li><b>3.</b> Exporte o vídeo pronto.</li>
+      </ul>
     </div>
     <div class="stack">
-      <button class="btn green" onclick="complete(4)">Montagem entendida</button>
-      <button class="btn next" id="next4" disabled onclick="go('m5a')">Próxima fase</button>
+      <button class="btn green" onclick="complete(5)">Exportei o vídeo</button>
+      <button class="btn next" id="next5" disabled onclick="go('m6a')">Próxima fase</button>
     </div>
   </section>
 
-  <!-- FASE 5 · PASSO 1 -->
-  <section class="screen" id="m5a">
+  <!-- FASE 6 · PASSO 1 -->
+  <section class="screen" id="m6a">
     <div class="card">
-      <div class="lvl"><div class="num">5</div><div><h2>SEU LINK</h2><p>Seu link promocional da Shopee, em 5 toques.</p></div></div>
+      <div class="lvl"><div class="num">6</div><div><h2>SEU LINK</h2><p>Seu link promocional da Shopee, em 5 toques.</p></div></div>
       <div class="micro"><span class="pill">Passo 1 de 5</span><div class="mdots"><b class="on"></b><b></b><b></b><b></b><b></b></div></div>
       <div class="stepwrap">
         <div class="bignum">1</div>
@@ -399,12 +390,12 @@
     </div>
     <div class="stack">
       <a class="btn" href="https://shopee.com.br/product/1790794967/58274965430" target="_blank" rel="noopener">Abrir o produto na Shopee</a>
-      <button class="btn ghost" onclick="go('m5b')">Continuar</button>
+      <button class="btn ghost" onclick="go('m6b')">Continuar</button>
     </div>
   </section>
 
-  <!-- FASE 5 · PASSO 2 -->
-  <section class="screen" id="m5b">
+  <!-- FASE 6 · PASSO 2 -->
+  <section class="screen" id="m6b">
     <div class="card">
       <div class="micro"><span class="pill">Passo 2 de 5</span><div class="mdots"><b class="done"></b><b class="on"></b><b></b><b></b><b></b></div></div>
       <div class="stepwrap">
@@ -414,12 +405,12 @@
       </div>
     </div>
     <div class="stack">
-      <button class="btn" onclick="go('m5c')">Continuar</button>
+      <button class="btn" onclick="go('m6c')">Continuar</button>
     </div>
   </section>
 
-  <!-- FASE 5 · PASSO 3 -->
-  <section class="screen" id="m5c">
+  <!-- FASE 6 · PASSO 3 -->
+  <section class="screen" id="m6c">
     <div class="card">
       <div class="micro"><span class="pill">Passo 3 de 5</span><div class="mdots"><b class="done"></b><b class="done"></b><b class="on"></b><b></b><b></b></div></div>
       <div class="stepwrap">
@@ -429,12 +420,12 @@
       </div>
     </div>
     <div class="stack">
-      <button class="btn" onclick="go('m5d')">Continuar</button>
+      <button class="btn" onclick="go('m6d')">Continuar</button>
     </div>
   </section>
 
-  <!-- FASE 5 · PASSO 4 -->
-  <section class="screen" id="m5d">
+  <!-- FASE 6 · PASSO 4 -->
+  <section class="screen" id="m6d">
     <div class="card">
       <div class="micro"><span class="pill">Passo 4 de 5</span><div class="mdots"><b class="done"></b><b class="done"></b><b class="done"></b><b class="on"></b><b></b></div></div>
       <div class="stepwrap">
@@ -444,12 +435,12 @@
       </div>
     </div>
     <div class="stack">
-      <button class="btn" onclick="go('m5e')">Continuar</button>
+      <button class="btn" onclick="go('m6e')">Continuar</button>
     </div>
   </section>
 
-  <!-- FASE 5 · PASSO 5 -->
-  <section class="screen" id="m5e">
+  <!-- FASE 6 · PASSO 5 -->
+  <section class="screen" id="m6e">
     <div class="card">
       <div class="micro"><span class="pill">Passo 5 de 5</span><div class="mdots"><b class="done"></b><b class="done"></b><b class="done"></b><b class="done"></b><b class="on"></b></div></div>
       <div class="stepwrap">
@@ -460,15 +451,15 @@
       <p class="oneline">No TikTok Shop, marque o produto MAG M7 no vídeo, comissão de 12%.</p>
     </div>
     <div class="stack">
-      <button class="btn green" onclick="complete(5)">Já peguei meu link</button>
-      <button class="btn next" id="next5" disabled onclick="go('s6')">Próxima fase</button>
+      <button class="btn green" onclick="complete(6)">Já peguei meu link</button>
+      <button class="btn next" id="next6" disabled onclick="go('s7')">Próxima fase</button>
     </div>
   </section>
 
-  <!-- FASE 6 -->
-  <section class="screen" id="s6">
+  <!-- FASE 7 -->
+  <section class="screen" id="s7">
     <div class="card">
-      <div class="lvl"><div class="num">6</div><div><h2>PUBLIQUE E ENVIE</h2><p>Postou? Cole o link do seu vídeo aqui.</p></div></div>
+      <div class="lvl"><div class="num">7</div><div><h2>PUBLIQUE E ENVIE</h2><p>Postou? Cole o link do seu vídeo aqui.</p></div></div>
       <input type="url" id="videoUrl" placeholder="Cole o link do seu vídeo publicado" inputmode="url">
       <div class="err" id="urlErr"></div>
       <div id="sendBox" style="display:none">
@@ -486,7 +477,7 @@
   </section>
 
   <!-- FINAL -->
-  <section class="screen" id="s7">
+  <section class="screen" id="s8">
     <div class="card final">
       <div class="trophy"><svg viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-.6 0-1 .4-1 1v3c0 2.2 1.8 4 4 4 .5 0 1-.1 1.4-.3.5 1 1.2 1.8 2.1 2.3V17H7v2h10v-2h-4.5v-1.9c.9-.6 1.6-1.4 2.1-2.4.4.2.9.3 1.4.3 2.2 0 4-1.8 4-4V6c0-.6-.4-1-1-1zM6 11V7h2v3.9C6.9 10.7 6 10 6 11zm10 1c-.5 0-1-.1-1.4-.3.3-.7.4-1.4.4-2.2V7h2v4c0 .6-.4 1-1 1z"/></svg></div>
       <div class="big">Missão completa</div>
@@ -506,28 +497,26 @@
 <div class="confetti" id="confetti"></div>
 
 <script>
-  var screens = ['s1','m2a','m2b','m2c','m2d','m2e','m2f','m2g','s3','m4a','m4b','m5a','m5b','m5c','m5d','m5e','s6','s7'];
-  var phaseOf = { s1:1, m2a:2, m2b:2, m2c:2, m2d:2, m2e:2, m2f:2, m2g:2, s3:3, m4a:4, m4b:4, m5a:5, m5b:5, m5c:5, m5d:5, m5e:5, s6:6, s7:7 };
-  var current = 's1', done = {1:false,2:false,3:false,4:false,5:false,6:false}, stars = 0;
-  var captions = ["1 · Mostre o pote", "2 · Gire o pote devagar", "3 · Abra a tampa", "4 · Mostre as cápsulas", "5 · Aproxime o rótulo", "6 · Feche e sorria"];
-  var capIdx = 0, capTimer = null, tlTimer = null;
+  var screens = ['s1','s2','m3a','m3b','m3c','m3d','m3e','m3f','m3g','m4a','m4b','m5a','m5b','m6a','m6b','m6c','m6d','m6e','s7','s8'];
+  var phaseOf = { s1:1, s2:2, m3a:3, m3b:3, m3c:3, m3d:3, m3e:3, m3f:3, m3g:3, m4a:4, m4b:4, m5a:5, m5b:5, m6a:6, m6b:6, m6c:6, m6d:6, m6e:6, s7:7, s8:8 };
+  var current = 's1', done = {1:false,2:false,3:false,4:false,5:false,6:false,7:false}, stars = 0;
+  var tlTimer = null;
 
   function render() {
     for (var i = 0; i < screens.length; i++) {
       document.getElementById(screens[i]).classList.toggle('active', screens[i] === current);
     }
     var count = 0; for (var k in done) if (done[k]) count++;
-    document.getElementById('barFill').style.width = (count / 6 * 100) + '%';
+    document.getElementById('barFill').style.width = (count / 7 * 100) + '%';
     document.getElementById('starCount').textContent = stars;
     var ph = phaseOf[current];
-    document.getElementById('faseLabel').textContent = ph <= 6 ? ('Fase ' + ph + ' de 6') : 'Missão completa';
+    document.getElementById('faseLabel').textContent = ph <= 7 ? ('Fase ' + ph + ' de 7') : 'Missão completa';
     var dots = document.getElementById('dots').children;
-    for (var d = 0; d < 6; d++) {
+    for (var d = 0; d < 7; d++) {
       dots[d].className = done[d + 1] ? 'done' : (d + 1 === ph ? 'on' : '');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (current === 's3') startCaptions(); else stopCaptions();
-    if (current === 'm4a') startTimeline(); else stopTimeline();
+    if (current === 'm5a') startTimeline(); else stopTimeline();
   }
   function burst() {
     var box = document.createElement('div');
@@ -565,7 +554,7 @@
   function restart() {
     current = 's1'; stars = 0;
     for (var k in done) done[k] = false;
-    for (var i = 1; i <= 5; i++) document.getElementById('next' + i).disabled = true;
+    for (var i = 1; i <= 6; i++) document.getElementById('next' + i).disabled = true;
     document.getElementById('videoUrl').value = '';
     document.getElementById('sendBox').style.display = 'none';
     render();
@@ -587,41 +576,8 @@
     var scenes = document.querySelectorAll('#scriptBox .scene p');
     for (var i = 0; i < scenes.length; i++) lines.push(scenes[i].textContent);
     copyText('ROTEIRO MAG M7 · TESTE E REVIEW\n\n' + lines.join('\n\n'), 'copyMsg');
-    complete(2);
+    complete(3);
   }
-  var teleTimer=null, teleSpeedVal=2, telePlaying=false;
-  function openTele() {
-    var box=document.getElementById('teleScroll');
-    box.innerHTML='';
-    document.querySelectorAll('#scriptBox .scene p').forEach(function(p){
-      var d=document.createElement('p');
-      d.textContent=p.textContent;
-      d.style.cssText='font-size:30px;line-height:1.55;color:#fff;margin:0 0 42px;font-weight:700';
-      box.appendChild(d);
-    });
-    var t=document.getElementById('tele');
-    t.style.display='flex';
-    box.scrollTop=0;
-    telePlaying=true;
-    document.getElementById('telePlay').textContent='Pausar';
-    teleStart();
-  }
-  function teleStart() {
-    teleStop();
-    teleTimer=setInterval(function(){
-      var box=document.getElementById('teleScroll');
-      box.scrollTop+=teleSpeedVal;
-      if (box.scrollTop+box.clientHeight>=box.scrollHeight-4) teleToggle();
-    },40);
-  }
-  function teleStop() { if (teleTimer) { clearInterval(teleTimer); teleTimer=null; } }
-  function teleToggle() {
-    telePlaying=!telePlaying;
-    document.getElementById('telePlay').textContent=telePlaying?'Pausar':'Rolar';
-    if (telePlaying) teleStart(); else teleStop();
-  }
-  function teleSpeed(d) { teleSpeedVal=Math.min(6,Math.max(1,teleSpeedVal+d)); }
-  function closeTele() { teleStop(); telePlaying=false; document.getElementById('tele').style.display='none'; }
   function finishMission() {
     var v = document.getElementById('videoUrl').value.trim();
     var err = document.getElementById('urlErr');
@@ -631,21 +587,12 @@
     err.textContent = '';
     document.getElementById('finalMsg').textContent = 'Vídeo publicado: ' + v;
     document.getElementById('sendBox').style.display = 'block';
-    if (!done[6]) { done[6] = true; stars += 10; }
-    current = 's7'; render(); confettiBurst();
+    if (!done[7]) { done[7] = true; stars += 10; }
+    current = 's8'; render(); confettiBurst();
   }
   function copyMsg() {
     copyText(document.getElementById('finalMsg').textContent, 'copyMsg2');
   }
-  function startCaptions() {
-    stopCaptions();
-    var el = document.getElementById('stageCaption');
-    capTimer = setInterval(function() {
-      capIdx = (capIdx + 1) % captions.length;
-      el.textContent = captions[capIdx];
-    }, 1500);
-  }
-  function stopCaptions() { if (capTimer) { clearInterval(capTimer); capTimer = null; } }
   function startTimeline() {
     stopTimeline();
     var blocks = document.querySelectorAll('#timeline .tblock');
@@ -677,14 +624,5 @@
   document.getElementById('refVideo').addEventListener('play', function() { complete(1); });
   render();
 </script>
-<div id="tele" style="display:none;position:fixed;inset:0;background:#000;z-index:60;flex-direction:column">
-  <div id="teleScroll" style="flex:1;overflow-y:auto;padding:38vh 22px 45vh"></div>
-  <div style="display:flex;gap:8px;padding:12px;background:#16324f">
-    <button class="btn green" id="telePlay" onclick="teleToggle()" style="flex:1">Pausar</button>
-    <button class="btn ghost" onclick="teleSpeed(-1)" style="flex:0 0 76px">Lento</button>
-    <button class="btn ghost" onclick="teleSpeed(1)" style="flex:0 0 76px">Rápido</button>
-    <button class="btn ghost" onclick="closeTele()" style="flex:0 0 76px">Fechar</button>
-  </div>
-</div>
 </body>
 </html>
