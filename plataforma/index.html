@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grivalle · Central do Criador</title>
+<meta name="theme-color" content="#0a0c0a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">GRIVALLE <b>·</b> CENTRAL DO CRIADOR</div>
+
+  <!-- SETUP: config vazia -->
+  <section class="view" id="view-setup">
+    <h1>Quase lá</h1>
+    <p class="sub">A plataforma ainda não foi ligada ao banco de dados.</p>
+    <div class="setup">
+      <p>Para ligar: preencha <code>SUPABASE_URL</code> e <code>SUPABASE_ANON_KEY</code> no arquivo <code>config.js</code>, com os dados do projeto Supabase (Settings · API).</p>
+      <p class="hint">Se você é criadora e está vendo esta tela, avisa a equipe Grivalle no WhatsApp. Já já resolve.</p>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section class="view" id="view-login">
+    <h1>Oi, criadora</h1>
+    <p class="sub">Entre com seu WhatsApp e sua senha para ver seus pontos, suas vendas e suas campanhas.</p>
+    <label>Seu WhatsApp (com DDD)</label>
+    <input id="loginWhats" type="tel" inputmode="numeric" autocomplete="username" placeholder="Ex.: 11 99999-9999">
+    <label>Sua senha</label>
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="Sua senha">
+    <button class="btn" id="loginBtn">Entrar</button>
+    <div class="status" id="loginStatus"></div>
+    <p class="switch">Ainda não tem conta? <a id="goSignup">Criar minha conta</a></p>
+  </section>
+
+  <!-- SIGNUP -->
+  <section class="view" id="view-signup">
+    <h1>Criar minha conta</h1>
+    <p class="sub">É rapidinho. Use o mesmo WhatsApp que você usa com a equipe Grivalle.</p>
+    <label>Seu nome</label>
+    <input id="suName" type="text" autocomplete="name" placeholder="Ex.: Maria Silva">
+    <label>Seu WhatsApp (com DDD) *</label>
+    <input id="suWhats" type="tel" inputmode="numeric" placeholder="Ex.: 11 99999-9999">
+    <div class="hint">É assim que a gente reconhece você. Use sempre o mesmo número, tá?</div>
+    <label>Seu @ no TikTok</label>
+    <input id="suTiktok" type="text" placeholder="Ex.: @mariaindica">
+    <label>Crie uma senha *</label>
+    <input id="suPass" type="password" autocomplete="new-password" placeholder="Mínimo de 6 caracteres">
+    <button class="btn" id="signupBtn">Criar conta</button>
+    <div class="status" id="signupStatus"></div>
+    <p class="switch">Já tem conta? <a id="goLogin">Entrar</a></p>
+  </section>
+
+  <!-- APP -->
+  <div id="appShell" class="hidden">
+
+    <!-- INICIO -->
+    <section class="view" id="view-home">
+      <h1 id="homeHello">Oi!</h1>
+      <p class="sub">Seu resumo de hoje.</p>
+      <div class="stats">
+        <div class="stat gold"><div class="v" id="stScore">0</div><div class="k">Meus pontos</div></div>
+        <div class="stat green"><div class="v" id="stSales">R$ 0</div><div class="k">Vendas neste mês</div></div>
+        <div class="stat blue"><div class="v" id="stUnits">0</div><div class="k">Produtos vendidos no mês</div></div>
+        <div class="stat"><div class="v" id="stLastPost" style="font-size:19px;padding-top:6px;">Ainda nada</div><div class="k">Última postagem enviada</div></div>
+      </div>
+      <div class="card">
+        <h3>Sua próxima missão</h3>
+        <p id="missionText">Carregando...</p>
+        <button class="btn small" id="missionBtn">Começar</button>
+      </div>
+      <button class="choice" data-nav="enviar">
+        <span class="ic">↑</span>
+        <span class="tx"><span class="t">Enviar links ou vídeos</span>
+        <span class="d">Postou? Manda os links. Gravou? Manda os vídeos.</span></span>
+      </button>
+      <button class="choice alt" data-nav="amostra">
+        <span class="ic">✚</span>
+        <span class="tx"><span class="t">Pedir minha amostra</span>
+        <span class="d">Peça seu produto e acompanhe o envio por aqui.</span></span>
+      </button>
+    </section>
+
+    <!-- ENVIAR -->
+    <section class="view" id="view-enviar">
+      <h1>Enviar</h1>
+      <p class="sub">O que você quer mandar hoje?</p>
+      <div class="tabs">
+        <button id="tabLinks" class="on">Links das postagens</button>
+        <button id="tabVideos">Vídeos</button>
+      </div>
+
+      <div id="panelLinks">
+        <label>Qual produto aparece nesses vídeos?</label>
+        <select id="bulkProduct">
+          <option value="MAGM7">MAG M7</option>
+          <option value="CREATINA">Creatina Skin</option>
+        </select>
+        <label>Cole seus links aqui, pode colar todos de uma vez</label>
+        <textarea id="bulkLinks" rows="7" placeholder="Cole um link por linha. Pode colar 5, 10, 15 links de uma vez, a gente separa tudo pra você."></textarea>
+        <div class="hint">Vale link do TikTok, da Shopee, do Instagram e do YouTube. Link repetido conta uma vez só.</div>
+        <div id="linkCount" class="linkCount"></div>
+        <div id="linkPreview"></div>
+        <div class="consent">
+          <span class="ct">Autorização pra gente postar seus vídeos com você (opcional)</span>
+          <span class="cd">Autorizo a Grivalle a publicar estes vídeos em collab comigo no Instagram da marca.</span>
+          <label><input type="checkbox" id="consentLinks"> Autorizo a Grivalle a publicar estes vídeos em collab comigo no Instagram da marca.</label>
+        </div>
+        <button class="btn blue" id="sendLinksBtn">Enviar meus links</button>
+        <div class="status" id="statusLinks"></div>
+        <div class="ok" id="okLinks"><strong>Pronto! Recebemos seus links.</strong><ul id="sentLinksList"></ul></div>
+      </div>
+
+      <div id="panelVideos" class="hidden">
+        <div class="card">
+          <h3>Enviar o arquivo do vídeo</h3>
+          <p>O envio de arquivos continua na Central de Envios, que manda direto para o nosso Drive na qualidade original.</p>
+          <button class="btn blue small" id="openEnviadorBtn">Abrir a Central de Envios</button>
+        </div>
+        <label>Já enviou? Cola aqui o link do Drive</label>
+        <input id="videoDriveUrl" type="url" placeholder="https://drive.google.com/...">
+        <div class="hint">Se você acabou de enviar pela Central de Envios, esse passo é opcional.</div>
+        <label>Qual produto aparece neste vídeo?</label>
+        <select id="videoProduct">
+          <option value="MAGM7">MAG M7</option>
+          <option value="CREATINA">Creatina Skin</option>
+        </select>
+        <div class="consent">
+          <span class="ct">Autorização pra gente postar seus vídeos com você (opcional)</span>
+          <span class="cd">Autorizo a Grivalle a publicar estes vídeos em collab comigo no Instagram da marca.</span>
+          <label><input type="checkbox" id="consentVideo"> Autorizo a Grivalle a publicar estes vídeos em collab comigo no Instagram da marca.</label>
+        </div>
+        <button class="btn" id="sendVideoBtn">Registrar meu vídeo</button>
+        <div class="status" id="statusVideo"></div>
+        <div class="ok" id="okVideo"><strong>Pronto! Vídeo registrado.</strong></div>
+      </div>
+    </section>
+
+    <!-- AMOSTRA -->
+    <section class="view" id="view-amostra">
+      <h1>Minha amostra</h1>
+      <p class="sub">Peça seu produto e acompanhe o pedido por aqui. Sem precisar chamar no WhatsApp.</p>
+      <label>Produto</label>
+      <select id="smProduct">
+        <option value="MAGM7">MAG M7</option>
+        <option value="CREATINA">Creatina Skin</option>
+      </select>
+      <label>Tipo do pedido</label>
+      <select id="smKind">
+        <option value="SALES_TOOL">Amostra para vender (minha ferramenta de trabalho)</option>
+        <option value="COLLAB">Amostra da collab do Instagram</option>
+      </select>
+      <div class="hint">A amostra da collab é separada e não conta no limite da amostra de vendas.</div>
+      <label>Nome de quem vai receber</label>
+      <input id="smName" type="text" autocomplete="name">
+      <label>CEP</label>
+      <input id="smCep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="Ex.: 15400-000">
+      <label>Rua</label>
+      <input id="smStreet" type="text" autocomplete="street-address">
+      <label>Número</label>
+      <input id="smNumber" type="text">
+      <label>Complemento</label>
+      <input id="smComplement" type="text" placeholder="Apto, bloco, referência (opcional)">
+      <label>Bairro</label>
+      <input id="smDistrict" type="text">
+      <label>Cidade</label>
+      <input id="smCity" type="text" autocomplete="address-level2">
+      <label>Estado (UF)</label>
+      <input id="smState" type="text" maxlength="2" placeholder="Ex.: SP">
+      <button class="btn gold" id="sampleBtn">Pedir minha amostra</button>
+      <div class="status" id="sampleStatus"></div>
+      <h2 style="margin-top:26px;">Meus pedidos</h2>
+      <div id="sampleList"></div>
+    </section>
+
+    <!-- CURSOS -->
+    <section class="view" id="view-cursos">
+      <h1>Cursos</h1>
+      <p class="sub">Aulas curtas, direto ao ponto. Marque o que você já assistiu e ganhe seus pontos.</p>
+      <div id="courseList"></div>
+    </section>
+
+    <!-- CAMPANHAS E PRODUTOS -->
+    <section class="view" id="view-campanhas">
+      <h1>Campanhas e produtos</h1>
+      <p class="sub">O que está valendo agora e os produtos que você divulga.</p>
+      <h2 style="margin-top:20px;">Campanhas ativas</h2>
+      <div id="campaignList"></div>
+      <h2 style="margin-top:26px;">Produtos</h2>
+      <div id="productList"></div>
+    </section>
+
+    <!-- MEUS DADOS -->
+    <section class="view" id="view-dados">
+      <h1>Meus dados</h1>
+      <p class="sub">Mantenha tudo atualizado. Você preenche uma vez só.</p>
+      <label>Seu nome</label>
+      <input id="pfName" type="text" autocomplete="name">
+      <label>Seu WhatsApp</label>
+      <input id="pfWhats" type="tel" disabled>
+      <div class="hint">O WhatsApp é seu cadastro. Para trocar o número, fala com a equipe.</div>
+      <label>Seu @ no TikTok</label>
+      <input id="pfTiktok" type="text">
+      <label>Seu @ no Instagram</label>
+      <input id="pfInstagram" type="text">
+      <div class="hint" id="pfFocusText"></div>
+      <h2 style="margin-top:26px;">Endereço de entrega</h2>
+      <label>Nome de quem recebe</label>
+      <input id="pfShipName" type="text">
+      <label>CEP</label>
+      <input id="pfCep" type="text" inputmode="numeric">
+      <label>Rua</label>
+      <input id="pfStreet" type="text">
+      <label>Número</label>
+      <input id="pfNumber" type="text">
+      <label>Complemento</label>
+      <input id="pfComplement" type="text">
+      <label>Bairro</label>
+      <input id="pfDistrict" type="text">
+      <label>Cidade</label>
+      <input id="pfCity" type="text">
+      <label>Estado (UF)</label>
+      <input id="pfState" type="text" maxlength="2">
+      <h2 style="margin-top:26px;">Meus links de afiliada</h2>
+      <p class="sub">Salve uma vez e nunca mais a gente te pede.</p>
+      <label>Link MAG M7 · TikTok Shop</label>
+      <input id="lkMagTiktok" type="url" placeholder="https://...">
+      <label>Link MAG M7 · Shopee</label>
+      <input id="lkMagShopee" type="url" placeholder="https://...">
+      <label>Link Creatina Skin · TikTok Shop</label>
+      <input id="lkCreaTiktok" type="url" placeholder="https://...">
+      <label>Link Creatina Skin · Shopee</label>
+      <input id="lkCreaShopee" type="url" placeholder="https://...">
+      <button class="btn" id="profileBtn">Salvar meus dados</button>
+      <div class="status" id="profileStatus"></div>
+      <button class="btn ghost" id="logoutBtn">Sair da conta</button>
+    </section>
+
+    <nav class="tabbar">
+      <div class="in">
+        <button data-nav="home" class="on"><span class="ic">⌂</span>Início</button>
+        <button data-nav="enviar"><span class="ic">↑</span>Enviar</button>
+        <button data-nav="amostra"><span class="ic">✚</span>Amostra</button>
+        <button data-nav="cursos"><span class="ic">▶</span>Cursos</button>
+        <button data-nav="campanhas"><span class="ic">★</span>Campanhas</button>
+        <button data-nav="dados"><span class="ic">●</span>Meus dados</button>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
