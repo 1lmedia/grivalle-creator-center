@@ -17,6 +17,13 @@
   h2 { font-size: 21px; margin: 4px 0 4px; letter-spacing: -.3px; }
   p.sub { color: #a7b3a4; font-size: 14.5px; margin: 0 0 18px; line-height: 1.5; }
   label { display: block; font-size: 14px; margin: 16px 0 6px; font-weight: 600; }
+  textarea { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #2b332b; background: #141714; color: #fff; font-size: 15px; line-height: 1.5; resize: vertical; transition: border-color .25s, box-shadow .25s; outline: none; }
+  textarea:focus { border-color: #4a90d9; box-shadow: 0 0 0 4px rgba(74,144,217,.14); }
+  .linkCount { margin-top: 12px; font-size: 14px; font-weight: 700; color: #aec6dd; min-height: 20px; }
+  .linkRow { display: flex; align-items: center; gap: 10px; background: #12181f; border: 1px solid #24344a; border-radius: 10px; padding: 9px 12px; margin-top: 8px; animation: fadeUp .3s both; }
+  .linkRow .plat { flex: none; font-size: 11px; font-weight: 700; letter-spacing: .5px; padding: 4px 8px; border-radius: 999px; background: rgba(74,144,217,.18); color: #aec6dd; }
+  .linkRow .url { flex: 1; font-size: 12.5px; color: #cfdce8; word-break: break-all; }
+  .linkRow .x { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #5a3436; background: #2a1515; color: #f2a0a0; font-weight: 700; cursor: pointer; line-height: 1; }
   input, select { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #2b332b; background: #141714; color: #fff; font-size: 16px; transition: border-color .25s, box-shadow .25s, background .25s; outline: none; }
   input:focus, select:focus { border-color: #35d07f; box-shadow: 0 0 0 4px rgba(53,208,127,.14); background: #171c17; }
   .hint { font-size: 12px; color: #7e8a7c; margin-top: 6px; line-height: 1.45; }
@@ -131,9 +138,15 @@
     <h2>Links das suas postagens</h2>
     <p class="sub">Cola o link de cada video que voce postou. Quer mandar mais? Toque em adicionar outro link.</p>
     <div class="identity-slot"></div>
-    <div id="linkItems"></div>
-    <button class="addBtn blue" type="button" onclick="addLinkItem()">+ Adicionar outro link</button>
-    <div class="consent-slot"></div>
+    <label>Qual produto aparece nesses videos?</label>
+    <select id="bulkProduct"><option value="MAGM7">Mag M7</option><option value="CREATINA">Creatina Skin</option></select>
+
+    <label>Cole seus links aqui, pode colar todos de uma vez</label>
+    <textarea id="bulkLinks" rows="8" placeholder="Cole um link por linha. Pode colar 5, 10, 15 links de uma vez, a gente separa tudo pra voce."></textarea>
+    <div class="hint">Vale link do TikTok, da Shopee, do Instagram e do YouTube. Se colar algum link repetido, a gente conta uma vez so.</div>
+    <div id="linkCount" class="linkCount"></div>
+    <div id="linkPreview"></div>
+
     <button class="sendBtn blue" id="sendLinksBtn" onclick="sendLinks()">Enviar meus links</button>
     <div class="status" id="statusLinks"></div>
     <div class="ok" id="okLinks">
@@ -264,33 +277,48 @@
     else setStatus(el, 'Algo deu errado no envio. Confere sua internet e tenta de novo.');
   }
 
-  // ---------- FLOW A: links ----------
-  function addLinkItem() {
-    var box = document.getElementById('linkItems');
-    var div = document.createElement('div');
-    div.className = 'item';
-    div.innerHTML =
-      '<div class="item-head"><strong>Link 1</strong>' +
-      '<button type="button" class="removeBtn" onclick="removeRow(this, \'linkItems\')">Remover</button></div>' +
-      '<label>Link da postagem</label>' +
-      '<input class="p-link" type="url" placeholder="Cole o link do video postado">' +
-      '<div class="hint">Pode ser do TikTok, da Shopee, do Instagram ou do YouTube.</div>' +
-      '<label>Qual produto aparece neste video?</label>' +
-      '<select class="p-product"><option value="MAGM7">Mag M7</option><option value="CREATINA">Creatina Skin</option></select>';
-    box.appendChild(div);
-    refreshRows('linkItems', 'Link');
+  // ---------- FLOW A: links, bulk paste ----------
+  var parsedLinks = [];
+
+  function extractLinks(text) {
+    var found = text.match(/https?:\/\/[^\s,;]+|(?:tiktok\.com|instagram\.com|shopee\.[a-z.]+|youtube\.com|youtu\.be)\/[^\s,;]*/gi) || [];
+    var seen = {}, out = [];
+    found.forEach(function (u) {
+      u = u.replace(/[).\]]+$/, '');
+      if (u.indexOf('http') !== 0) u = 'https://' + u;
+      var key = u.toLowerCase();
+      if (!seen[key]) { seen[key] = true; out.push(u); }
+    });
+    return out;
   }
 
-  function removeRow(btn, boxId) {
-    btn.closest('.item').remove();
-    refreshRows(boxId, boxId === 'linkItems' ? 'Link' : 'Video');
+  function platformOf(u) {
+    if (u.indexOf('tiktok.com') > -1) return 'TikTok';
+    if (u.indexOf('shopee') > -1) return 'Shopee';
+    if (u.indexOf('instagram.com') > -1) return 'Instagram';
+    if (u.indexOf('youtu') > -1) return 'YouTube';
+    return 'Link';
   }
 
-  function refreshRows(boxId, label) {
-    var items = document.querySelectorAll('#' + boxId + ' .item');
-    items.forEach(function (it, i) {
-      it.querySelector('.item-head strong').textContent = label + ' ' + (i + 1);
-      it.querySelector('.removeBtn').disabled = items.length <= 1;
+  function renderLinkPreview() {
+    var box = document.getElementById('linkPreview');
+    var count = document.getElementById('linkCount');
+    box.innerHTML = '';
+    count.textContent = parsedLinks.length
+      ? parsedLinks.length + (parsedLinks.length === 1 ? ' link pronto pra enviar' : ' links prontos pra enviar')
+      : '';
+    parsedLinks.forEach(function (u, i) {
+      var row = document.createElement('div');
+      row.className = 'linkRow';
+      row.innerHTML = '<span class="plat"></span><span class="url"></span><button type="button" class="x">×</button>';
+      row.querySelector('.plat').textContent = platformOf(u);
+      row.querySelector('.url').textContent = u;
+      row.querySelector('.x').addEventListener('click', function () {
+        parsedLinks.splice(i, 1);
+        document.getElementById('bulkLinks').value = parsedLinks.join('\n');
+        renderLinkPreview();
+      });
+      box.appendChild(row);
     });
   }
 
@@ -299,28 +327,25 @@
     if (!checkIdentity(id, 'statusLinks')) return;
     var consentL = consentFrom('view-links', 'statusLinks');
     if (!consentL) return;
-    var nodes = document.querySelectorAll('#linkItems .item');
-    var links = [];
-    for (var i = 0; i < nodes.length; i++) {
-      var v = nodes[i].querySelector('.p-link').value.trim();
-      if (!v) { setStatus('statusLinks', 'Falta o link no Link ' + (i + 1) + '. Cola o link ou toque em Remover.'); return; }
-      links.push({ socialLink: v, product: nodes[i].querySelector('.p-product').value });
-    }
+    parsedLinks = extractLinks(document.getElementById('bulkLinks').value);
+    renderLinkPreview();
+    if (!parsedLinks.length) { setStatus('statusLinks', 'Cola pelo menos um link ali em cima.'); return; }
+    var product = document.getElementById('bulkProduct').value;
     var btn = document.getElementById('sendLinksBtn');
     btn.disabled = true;
-    setStatus('statusLinks', 'Enviando seus links...');
     try {
-      for (var j = 0; j < links.length; j++) {
+      for (var j = 0; j < parsedLinks.length; j++) {
+        setStatus('statusLinks', 'Enviando link ' + (j + 1) + ' de ' + parsedLinks.length + '...');
         await callServer('link', { meta: {
           whatsapp: id.whatsapp, creatorName: id.creatorName, handle: id.handle,
-          product: links[j].product, socialLink: links[j].socialLink,
+          product: product, socialLink: parsedLinks[j],
           consentAt: consentL.consentAt, consentTextVersion: consentL.consentTextVersion
         }});
       }
       setStatus('statusLinks', '');
       var ul = document.getElementById('sentLinksList');
       ul.innerHTML = '';
-      links.forEach(function (l) { var li = document.createElement('li'); li.textContent = l.socialLink; ul.appendChild(li); });
+      parsedLinks.forEach(function (l) { var li = document.createElement('li'); li.textContent = l; ul.appendChild(li); });
       document.getElementById('okLinks').style.display = 'block';
       btn.textContent = 'Links enviados';
     } catch (e) {
@@ -456,7 +481,10 @@
 
   buildIdentity();
   buildConsent();
-  addLinkItem();
+  document.getElementById('bulkLinks').addEventListener('input', function () {
+    parsedLinks = extractLinks(this.value);
+    renderLinkPreview();
+  });
   addVideoItem();
 </script>
 </body>
