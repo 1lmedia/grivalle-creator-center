@@ -3,50 +3,107 @@
 <head>
 <meta charset="utf-8">
 <style>
-  * { box-sizing: border-box; font-family: Arial, sans-serif; }
-  body { margin: 0; background: #0f0f0f; color: #fff; padding: 20px 16px 40px; }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Inter, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; color: #f2f5f1; padding: 26px 16px 48px;
+    background:
+      radial-gradient(600px 300px at 85% -5%, rgba(53,208,127,.16), transparent 60%),
+      radial-gradient(500px 260px at -10% 30%, rgba(58,123,213,.10), transparent 60%),
+      #0a0c0a; min-height: 100vh; }
   .wrap { max-width: 480px; margin: 0 auto; }
-  h1 { font-size: 22px; margin: 8px 0 4px; }
-  h2 { font-size: 19px; margin: 4px 0 4px; }
-  p.sub { color: #bbb; font-size: 14px; margin: 0 0 16px; line-height: 1.45; }
-  label { display: block; font-size: 14px; margin: 16px 0 6px; font-weight: bold; }
-  input, select { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #333; background: #1c1c1c; color: #fff; font-size: 16px; }
-  .hint { font-size: 12px; color: #888; margin-top: 6px; line-height: 1.4; }
-  .choice { display: block; width: 100%; text-align: left; margin-top: 14px; padding: 20px 16px; border-radius: 14px; border: 2px solid #2e7d32; background: #12240f; color: #fff; cursor: pointer; }
-  .choice .t { font-size: 18px; font-weight: bold; display: block; margin-bottom: 4px; }
-  .choice .d { font-size: 13px; color: #b9d3b2; line-height: 1.4; }
-  .choice.alt { border-color: #33506e; background: #101c28; }
+  .brand { text-align: center; font-size: 11px; letter-spacing: 4px; color: #8fae94; font-weight: 700; margin-bottom: 14px; animation: fadeUp .5s both; }
+  .brand b { color: #35d07f; }
+  h1 { font-size: 27px; margin: 6px 0 6px; letter-spacing: -.5px; line-height: 1.15; }
+  h2 { font-size: 21px; margin: 4px 0 4px; letter-spacing: -.3px; }
+  p.sub { color: #a7b3a4; font-size: 14.5px; margin: 0 0 18px; line-height: 1.5; }
+  label { display: block; font-size: 14px; margin: 16px 0 6px; font-weight: 600; }
+  input, select { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #2b332b; background: #141714; color: #fff; font-size: 16px; transition: border-color .25s, box-shadow .25s, background .25s; outline: none; }
+  input:focus, select:focus { border-color: #35d07f; box-shadow: 0 0 0 4px rgba(53,208,127,.14); background: #171c17; }
+  .hint { font-size: 12px; color: #7e8a7c; margin-top: 6px; line-height: 1.45; }
+
+  /* --- the two big choices: real buttons, premium cards --- */
+  .choice { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; margin-top: 14px;
+    padding: 18px 16px; border-radius: 18px; cursor: pointer; color: #fff; position: relative; overflow: hidden;
+    border: 1px solid rgba(53,208,127,.45);
+    background: linear-gradient(135deg, #14231a 0%, #0f1a12 55%, #0d130e 100%);
+    box-shadow: 0 12px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05);
+    transition: transform .18s ease, box-shadow .25s ease, border-color .25s ease;
+    animation: fadeUp .55s cubic-bezier(.2,.7,.3,1) both; }
+  .choice:nth-of-type(2) { animation-delay: .10s; }
+  .choice::after { content: ''; position: absolute; top: 0; left: -80%; width: 50%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.09), transparent); transform: skewX(-18deg);
+    animation: shine 3.6s ease-in-out infinite; }
+  .choice:hover { transform: translateY(-2px); border-color: #35d07f; box-shadow: 0 18px 36px rgba(0,0,0,.5), 0 0 0 4px rgba(53,208,127,.10); }
+  .choice:active { transform: scale(.98); }
+  .choice .ic { flex: none; width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(145deg, #35d07f, #1f9d57); box-shadow: 0 8px 18px rgba(53,208,127,.35), inset 0 1px 0 rgba(255,255,255,.35); }
+  .choice .ic svg { width: 27px; height: 27px; }
+  .choice .tx { flex: 1; min-width: 0; }
+  .choice .t { font-size: 17.5px; font-weight: 700; display: block; margin-bottom: 3px; letter-spacing: -.2px; }
+  .choice .d { font-size: 13px; color: #b9d3b2; line-height: 1.45; display: block; }
+  .choice .arr { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25);
+    display: flex; align-items: center; justify-content: center; transition: transform .25s, background .25s, border-color .25s; }
+  .choice .arr svg { width: 16px; height: 16px; }
+  .choice:hover .arr { transform: translateX(3px); background: rgba(53,208,127,.18); border-color: #35d07f; }
+  .choice.alt { border-color: rgba(96,150,214,.5); background: linear-gradient(135deg, #12202f 0%, #0e1826 55%, #0c1219 100%); animation-delay: .18s; }
+  .choice.alt .ic { background: linear-gradient(145deg, #4a90d9, #2b5ea7); box-shadow: 0 8px 18px rgba(74,144,217,.35), inset 0 1px 0 rgba(255,255,255,.35); }
   .choice.alt .d { color: #aec6dd; }
-  .backBtn { width: auto; margin: 0 0 6px; padding: 9px 14px; border-radius: 9px; border: 1px solid #444; background: #1c1c1c; color: #ddd; font-size: 13px; font-weight: bold; }
-  .item { border: 1px solid #2a2a2a; border-radius: 12px; padding: 14px; margin-top: 14px; background: #131313; }
+  .choice.alt:hover { border-color: #4a90d9; box-shadow: 0 18px 36px rgba(0,0,0,.5), 0 0 0 4px rgba(74,144,217,.12); }
+  .choice.alt:hover .arr { background: rgba(74,144,217,.18); border-color: #4a90d9; }
+
+  .backBtn { width: auto; margin: 0 0 8px; padding: 9px 14px; border-radius: 999px; border: 1px solid #333c33; background: #141714; color: #ddd; font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color .2s, transform .15s; }
+  .backBtn:hover { border-color: #35d07f; }
+  .backBtn:active { transform: scale(.96); }
+
+  .item { border: 1px solid #262c26; border-radius: 16px; padding: 16px; margin-top: 14px;
+    background: linear-gradient(160deg, #151815, #101210); box-shadow: 0 10px 22px rgba(0,0,0,.35);
+    animation: fadeUp .4s cubic-bezier(.2,.7,.3,1) both; }
   .item-head { display: flex; justify-content: space-between; align-items: center; }
   .item-head strong { font-size: 15px; }
-  .removeBtn { width: auto; margin: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid #553; background: #2a1515; color: #f2a0a0; font-size: 13px; font-weight: bold; }
+  .removeBtn { width: auto; margin: 0; padding: 8px 12px; border-radius: 999px; border: 1px solid #5a3436; background: #2a1515; color: #f2a0a0; font-size: 13px; font-weight: 600; cursor: pointer; transition: transform .15s, opacity .2s; }
+  .removeBtn:active { transform: scale(.95); }
   .removeBtn:disabled { opacity: .35; }
-  .filebox { border: 2px dashed #444; border-radius: 12px; padding: 16px; text-align: center; background: #161616; margin-top: 6px; }
-  .filebox input { border: none; background: none; padding: 0; }
+  .filebox { border: 2px dashed #3d4a3d; border-radius: 14px; padding: 18px; text-align: center; background: #12160f; margin-top: 6px; transition: border-color .25s, background .25s; }
+  .filebox:hover { border-color: #35d07f; background: #131a12; }
+  .filebox input { border: none; background: none; padding: 0; box-shadow: none; }
   .fileName { font-size: 13px; color: #9fd18b; margin-top: 8px; word-break: break-all; }
-  .addBtn { width: 100%; margin-top: 14px; padding: 14px; border-radius: 12px; border: 2px dashed #2e7d32; background: #12240f; color: #9fd18b; font-size: 15px; font-weight: bold; }
-  .addBtn.blue { border-color: #33506e; background: #101c28; color: #aec6dd; }
-  .sendBtn { width: 100%; margin-top: 22px; padding: 16px; border: none; border-radius: 12px; background: #2e7d32; color: #fff; font-size: 17px; font-weight: bold; }
-  .sendBtn.blue { background: #2b5ea7; }
-  .sendBtn:disabled { background: #444; }
-  .bar { height: 10px; background: #222; border-radius: 6px; margin-top: 16px; overflow: hidden; display: none; }
-  .bar > div { height: 100%; width: 0%; background: #4caf50; transition: width .2s; }
-  .status { font-size: 14px; margin-top: 12px; min-height: 20px; line-height: 1.4; }
-  .ok { background: #14351a; border: 1px solid #2e7d32; border-radius: 12px; padding: 18px; margin-top: 20px; display: none; }
+  .addBtn { width: 100%; margin-top: 14px; padding: 14px; border-radius: 14px; border: 2px dashed rgba(53,208,127,.55); background: rgba(53,208,127,.06); color: #9fd18b; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .2s, transform .15s; }
+  .addBtn:hover { background: rgba(53,208,127,.12); }
+  .addBtn:active { transform: scale(.98); }
+  .addBtn.blue { border-color: rgba(96,150,214,.55); background: rgba(74,144,217,.06); color: #aec6dd; }
+  .addBtn.blue:hover { background: rgba(74,144,217,.12); }
+  .sendBtn { width: 100%; margin-top: 22px; padding: 17px; border: none; border-radius: 14px; color: #fff; font-size: 17px; font-weight: 700; letter-spacing: .2px; cursor: pointer;
+    background: linear-gradient(145deg, #35d07f, #1f9d57); box-shadow: 0 12px 26px rgba(53,208,127,.32), inset 0 1px 0 rgba(255,255,255,.3);
+    transition: transform .15s, box-shadow .25s, filter .2s; }
+  .sendBtn:hover { filter: brightness(1.06); }
+  .sendBtn:active { transform: scale(.98); }
+  .sendBtn.blue { background: linear-gradient(145deg, #4a90d9, #2b5ea7); box-shadow: 0 12px 26px rgba(74,144,217,.30), inset 0 1px 0 rgba(255,255,255,.3); }
+  .sendBtn:disabled { background: #3a3f3a; box-shadow: none; }
+  .bar { height: 10px; background: #1d221d; border-radius: 999px; margin-top: 16px; overflow: hidden; display: none; }
+  .bar > div { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #1f9d57, #35d07f); transition: width .25s ease; position: relative; overflow: hidden; }
+  .bar > div::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); animation: shimmer 1.2s linear infinite; }
+  .status { font-size: 14px; margin-top: 12px; min-height: 20px; line-height: 1.45; color: #e8e2b0; }
+  .ok { background: linear-gradient(160deg, #14351a, #0f2413); border: 1px solid #2e7d32; border-radius: 16px; padding: 18px; margin-top: 20px; display: none; box-shadow: 0 14px 28px rgba(0,0,0,.4); animation: popIn .45s cubic-bezier(.2,.9,.3,1.2) both; }
   .ok li { font-size: 13px; color: #cfe8c8; word-break: break-all; margin-top: 4px; }
-  .consent { border: 1px solid #2e7d32; background: #101c10; border-radius: 12px; padding: 14px; margin-top: 18px; }
-  .consent .ct { font-weight: bold; font-size: 15px; display: block; margin-bottom: 6px; }
-  .consent .cd { font-size: 13px; color: #c9d8c4; line-height: 1.5; }
-  .consent label { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; font-weight: bold; font-size: 14px; line-height: 1.4; cursor: pointer; }
-  .consent input[type=checkbox] { width: 24px; height: 24px; flex: none; margin: 0; accent-color: #2e7d32; }
+  .consent { border: 1px solid rgba(53,208,127,.4); background: linear-gradient(160deg, #101c10, #0d140d); border-radius: 16px; padding: 16px; margin-top: 18px; box-shadow: 0 10px 22px rgba(0,0,0,.3); }
+  .consent .ct { font-weight: 700; font-size: 15px; display: block; margin-bottom: 6px; }
+  .consent .cd { font-size: 13px; color: #c9d8c4; line-height: 1.55; }
+  .consent label { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 0; font-weight: 700; font-size: 14px; line-height: 1.45; cursor: pointer; background: rgba(53,208,127,.07); border: 1px solid rgba(53,208,127,.25); border-radius: 12px; padding: 12px; transition: background .2s, border-color .2s; }
+  .consent label:hover { background: rgba(53,208,127,.12); }
+  .consent input[type=checkbox] { width: 26px; height: 26px; flex: none; margin: 0; accent-color: #35d07f; cursor: pointer; }
   .view { display: none; }
-  .view.on { display: block; }
+  .view.on { display: block; animation: viewIn .45s cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes popIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+  @keyframes shine { 0%, 55% { left: -80%; } 85%, 100% { left: 130%; } }
+  @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="brand">GRIVALLE <b>·</b> CENTRAL DE ENVIOS</div>
 
   <!-- STEP 1: choice only. No info here; info comes on the next step. -->
   <div class="view on" id="view-home">
@@ -54,13 +111,17 @@
     <p class="sub">Oi! O que voce quer mandar pra gente hoje?</p>
 
     <button class="choice" onclick="goFlow('videos')">
-      <span class="t">Quero enviar meus videos</span>
-      <span class="d">Manda os arquivos dos videos que voce gravou. Pode mandar varios de uma vez, direto do seu celular, na qualidade original.</span>
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="#fff" stroke="none"/></svg></span>
+      <span class="tx"><span class="t">Quero enviar meus videos</span>
+      <span class="d">Manda os arquivos dos videos que voce gravou. Pode mandar varios de uma vez, direto do seu celular, na qualidade original.</span></span>
+      <span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
     </button>
 
     <button class="choice alt" onclick="goFlow('links')">
-      <span class="t">Quero enviar links das minhas postagens</span>
-      <span class="d">Ja postou? Cola aqui os links dos videos que voce publicou. Pode colar todos de uma vez.</span>
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7.1 0l2.4-2.4a5 5 0 0 0-7.1-7.1L11 5.9"/><path d="M14 10a5 5 0 0 0-7.1 0L4.5 12.4a5 5 0 0 0 7.1 7.1L13 18.1"/></svg></span>
+      <span class="tx"><span class="t">Quero enviar links das minhas postagens</span>
+      <span class="d">Ja postou? Cola aqui os links dos videos que voce publicou. Pode colar todos de uma vez.</span></span>
+      <span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
     </button>
   </div>
 
