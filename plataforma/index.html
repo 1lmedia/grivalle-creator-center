@@ -134,8 +134,7 @@
     <!-- INICIO -->
     <section class="view" id="view-home">
       <div class="homeHead">
-        <img id="homeAvatar" class="avatarSmall hidden" alt="Sua foto">
-        <div id="homeAvatarFallback" class="avatarSmall fallback">G</div>
+        <span class="avatarRing" id="homeRing"><img id="homeAvatar" class="avatarSmall hidden" alt="Sua foto"><span id="homeAvatarFallback" class="avatarSmall fallback">G</span></span>
         <div>
           <h1 id="homeHello">Oi!</h1>
           <p class="sub" style="margin:0;">Seu resumo de hoje.</p>
@@ -146,6 +145,14 @@
         <div class="stat green"><div class="v" id="stSales">R$ 0</div><div class="k">Vendas neste mês</div></div>
         <div class="stat blue"><div class="v" id="stUnits">0</div><div class="k">Produtos vendidos no mês</div></div>
         <div class="stat"><div class="v" id="stLastPost" style="font-size:19px;padding-top:6px;">Ainda nada</div><div class="k">Última postagem enviada</div></div>
+      </div>
+      <div class="card">
+        <div class="row"><div class="grow">
+          <div class="lvlName" id="lvlName">Sem nível ainda</div>
+          <p id="lvlGmv" style="margin-top:2px;">GMV aprovado total: R$ 0</p>
+        </div><span class="badge gold" id="lvlBadge">Nível 0</span></div>
+        <div class="progress"><div id="lvlBarFill" style="width:0%;"></div></div>
+        <p class="hint" id="lvlNext" style="margin-top:8px;">Faltam R$ 10.000 para Semente</p>
       </div>
       <div class="card">
         <h3>Sua próxima missão</h3>
@@ -278,8 +285,7 @@
       <h1>Meus dados</h1>
       <p class="sub">Mantenha tudo atualizado. Você preenche uma vez só.</p>
       <div class="avatarBox">
-        <img id="pfAvatar" class="avatarBig hidden" alt="Sua foto de perfil">
-        <div id="pfAvatarFallback" class="avatarBig fallback">G</div>
+        <span class="avatarRing" id="pfRing"><img id="pfAvatar" class="avatarBig hidden" alt="Sua foto de perfil"><span id="pfAvatarFallback" class="avatarBig fallback">G</span></span>
         <div>
           <label class="btn small" for="avatarFile" style="display:inline-block;cursor:pointer;">Trocar minha foto</label>
           <input id="avatarFile" type="file" accept="image/*" class="hidden">
@@ -287,6 +293,16 @@
           <div class="status" id="avatarStatus"></div>
         </div>
       </div>
+      <h2 style="margin-top:10px;">Meu nível na Grivalle</h2>
+      <div class="card">
+        <div class="row"><div class="grow">
+          <div class="lvlName" id="pfLvlName">Sem nível ainda</div>
+          <p id="pfLvlGmv" style="margin-top:2px;">GMV aprovado total: R$ 0</p>
+        </div><span class="badge gold" id="pfLvlBadge">Nível 0</span></div>
+        <div class="progress"><div id="pfLvlBarFill" style="width:0%;"></div></div>
+        <p class="hint" id="pfLvlNext" style="margin-top:8px;">Faltam R$ 10.000 para Semente</p>
+      </div>
+      <div id="lvlLadder"></div>
       <label>Seu nome</label>
       <input id="pfName" type="text" autocomplete="name">
       <label>Seu WhatsApp</label>

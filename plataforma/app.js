@@ -167,6 +167,7 @@ async function logOut() {
 async function loadHome() {
   if (!me) return;
   renderAvatars();
+  loadProgress();
   var first = (me.name || 'criadora').split(' ')[0];
   $('homeHello').textContent = 'Oi, ' + first + '!';
 
@@ -477,6 +478,7 @@ function linkVal(links, product, platform) {
 function fillProfile() {
   if (!me) return;
   renderAvatars();
+  if (myProgress) renderLevel(); else loadProgress();
   $('pfName').value = me.name || '';
   $('pfWhats').value = me.whatsapp || '';
   $('pfTiktok').value = me.tiktok_handle || '';
@@ -614,6 +616,89 @@ async function submitOnboarding() {
   me = res.data;
   setStatus('obStatus', '');
   showPending();
+}
+
+/* ============================================================
+   Niveis por GMV aprovado (espelha a view creator_progress)
+============================================================ */
+var LEVELS = [
+  { n: 'Semente', t: 10000, c: '#B08968' },
+  { n: 'Broto', t: 25000, c: '#AED581' },
+  { n: 'Muda', t: 50000, c: '#66BB6A' },
+  { n: 'Raiz', t: 100000, c: '#8D6E63' },
+  { n: 'Folha', t: 250000, c: '#2ECC71' },
+  { n: 'Flor', t: 500000, c: '#EC407A' },
+  { n: 'Cipó', t: 1000000, c: '#9575CD' },
+  { n: 'Arbusto', t: 2000000, c: '#26A69A' },
+  { n: 'Árvore', t: 5000000, c: '#43A047' },
+  { n: 'Bosque', t: 10000000, c: '#00695C' },
+  { n: 'Floresta', t: 20000000, c: '#2E7D32' },
+  { n: 'Mata', t: 30000000, c: '#FF9800' },
+  { n: 'Selva', t: 40000000, c: '#689F38' },
+  { n: 'Sequoia', t: 60000000, c: '#C9A227' },
+  { n: 'Floresta Ancestral', t: 80000000, c: '#FFD700' },
+  { n: 'Força da Natureza', t: 100000000, c: '#FFD700' }
+];
+var myProgress = null;
+
+async function loadProgress() {
+  if (!me) return;
+  var res = await sb.from('creator_progress').select('*').eq('creator_id', me.id).maybeSingle();
+  if (res.data) { myProgress = res.data; renderLevel(); }
+}
+
+function levelColor(lvl) {
+  if (lvl <= 0) return '#2c362c';
+  return LEVELS[lvl - 1].c;
+}
+
+function renderLevel() {
+  var p = myProgress;
+  if (!p) return;
+  var lvl = Number(p.level || 0);
+  var color = levelColor(lvl);
+  var fillColor = lvl === 0 ? LEVELS[0].c : color;
+  var nameText = lvl === 0 ? 'Sem nível ainda' : LEVELS[lvl - 1].n;
+  var gmvText = 'GMV aprovado total: ' + money(p.total_gmv);
+  var badgeText = 'Nível ' + lvl;
+  var pct = Math.max(0, Math.min(100, Number(p.progress_pct || 0)));
+  var nextText = lvl >= 16
+    ? 'Você chegou no nível máximo. Força da Natureza.'
+    : 'Faltam ' + money(p.gmv_to_next) + ' para ' + (p.next_level_name || '');
+
+  [['homeRing'], ['pfRing']].forEach(function (pair) {
+    var ring = $(pair[0]);
+    if (!ring) return;
+    ring.classList.toggle('lvlMax', lvl >= 16);
+    ring.style.background = lvl >= 16 ? '' : color;
+  });
+  [['lvlName', 'lvlGmv', 'lvlBadge', 'lvlBarFill', 'lvlNext'],
+   ['pfLvlName', 'pfLvlGmv', 'pfLvlBadge', 'pfLvlBarFill', 'pfLvlNext']].forEach(function (ids) {
+    if (!$(ids[0])) return;
+    $(ids[0]).textContent = nameText;
+    $(ids[1]).textContent = gmvText;
+    $(ids[2]).textContent = badgeText;
+    $(ids[2]).style.background = lvl === 0 ? '' : color;
+    $(ids[2]).style.color = lvl === 0 ? '' : '#0a0c0a';
+    $(ids[3]).style.width = pct + '%';
+    $(ids[3]).style.background = fillColor;
+    $(ids[4]).textContent = nextText;
+  });
+
+  var ladder = $('lvlLadder');
+  if (ladder) {
+    ladder.innerHTML = '';
+    LEVELS.forEach(function (L, i) {
+      var n = i + 1;
+      var row = document.createElement('div');
+      row.className = 'lvlRow' + (n === lvl ? ' now' : (n < lvl ? ' done' : ' future'));
+      row.innerHTML = '<span class="dot"></span><span class="ln"></span><span class="th"></span>';
+      row.querySelector('.dot').style.background = L.c;
+      row.querySelector('.ln').textContent = n + ' · ' + L.n + (n < lvl ? ' ✓' : (n === lvl ? ' · você está aqui' : ''));
+      row.querySelector('.th').textContent = money(L.t);
+      ladder.appendChild(row);
+    });
+  }
 }
 
 /* ============================================================

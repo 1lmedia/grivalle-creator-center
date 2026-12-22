@@ -132,3 +132,12 @@ nav.tabbar button.on { color: #35d07f; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
 .chip { padding: 10px 16px; border-radius: 999px; border: 1px solid #2c362c; background: #12160f; color: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .chip.on { background: #35d07f; border-color: #35d07f; color: #06280f; font-weight: 800; }
+.avatarRing { border-radius: 50%; padding: 3px; background: #2c362c; display: inline-flex; flex: none; }
+.avatarRing.lvlMax { background: conic-gradient(#ffd700, #35d07f, #4fc3f7, #ec407a, #ffd700); animation: lvlPulse 2.6s ease-in-out infinite; }
+@keyframes lvlPulse { 0%, 100% { box-shadow: 0 0 8px rgba(255, 215, 0, .35); } 50% { box-shadow: 0 0 18px rgba(255, 215, 0, .65); } }
+.lvlName { font-size: 20px; font-weight: 800; }
+.lvlRow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; margin-top: 4px; }
+.lvlRow .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.lvlRow .th { margin-left: auto; font-size: 13px; opacity: .85; }
+.lvlRow.now { background: rgba(53, 208, 127, .08); border: 1px solid rgba(53, 208, 127, .25); font-weight: 800; }
+.lvlRow.future { opacity: .45; }
