@@ -40,6 +40,10 @@ function monthFolder_() {
 
 function startUpload(meta) {
   if (!meta || !meta.fileName) throw new Error('Arquivo invalido.');
+  // COMPULSORY: WhatsApp is the creator ID. No number, no submission.
+  if (!meta.whatsapp || String(meta.whatsapp).replace(/\D/g, '').length < 10) {
+    throw new Error('WhatsApp obrigatorio: informe seu numero com DDD.');
+  }
   if (meta.fileSize > CONFIG.MAX_FILE_MB * 1024 * 1024) {
     throw new Error('Video maior que ' + CONFIG.MAX_FILE_MB + ' MB. Exporte em qualidade menor e tente de novo.');
   }
