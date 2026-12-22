@@ -24,7 +24,7 @@ function finalName_(meta) {
   return prefix + Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'yyyy-MM-dd') + '_' + safeName;
 }
 
-function appendLog_(meta, file) {
+function appendRow_(meta, fileId, driveLink, fileName) {
   var sheet = SpreadsheetApp.openById(CONFIG.SHEET_ID).getSheetByName(CONFIG.SHEET_TAB);
   sheet.appendRow([
     new Date().toISOString(),
@@ -33,12 +33,27 @@ function appendLog_(meta, file) {
     meta.product || '',
     detectPlatform(meta.socialLink),
     meta.socialLink || '',
-    file.getId(),
-    file.getUrl(),
-    file.getName(),
+    fileId || '',
+    driveLink || '',
+    fileName || '',
     'NEW'
   ]);
+}
+
+function appendLog_(meta, file) {
+  appendRow_(meta, file.getId(), file.getUrl(), file.getName());
   return file.getUrl();
+}
+
+// Links flow: creator sends only post links, no file. One log line per link,
+// drive fields empty; the CRM sync writes the social link onto her record.
+function logLinkSubmission(meta) {
+  if (!meta || !meta.socialLink) throw new Error('Link obrigatorio.');
+  if (!meta.whatsapp || String(meta.whatsapp).replace(/\D/g, '').length < 10) {
+    throw new Error('WhatsApp obrigatorio: informe seu numero com DDD.');
+  }
+  appendRow_(meta, '', '', '');
+  return { ok: true, platform: detectPlatform(meta.socialLink) };
 }
 
 // ---- v2: direct resumable upload (up to CONFIG.MAX_DIRECT_MB) ----
@@ -198,6 +213,7 @@ function doPost(e) {
     else if (p.action === 'finish') out = { ok: true, result: finishUpload(p.uploadId) };
     else if (p.action === 'session') out = { ok: true, result: createUploadSession(JSON.parse(p.meta)) };
     else if (p.action === 'logdirect') out = { ok: true, result: logDirectUpload(p.uploadId, p.fileId) };
+    else if (p.action === 'link') out = { ok: true, result: logLinkSubmission(JSON.parse(p.meta)) };
     else out = { ok: false, error: 'unknown action' };
   } catch (err) { out = { ok: false, error: String(err) }; }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
