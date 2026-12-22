@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { margin: 0; background: #0f0f0f; color: #fff; padding: 20px 16px 40px; }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 8px 0 4px; }
+  p.sub { color: #bbb; font-size: 14px; margin: 0 0 20px; }
+  label { display: block; font-size: 14px; margin: 16px 0 6px; font-weight: bold; }
+  input, select { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #333; background: #1c1c1c; color: #fff; font-size: 16px; }
+  .filebox { border: 2px dashed #444; border-radius: 12px; padding: 22px; text-align: center; background: #161616; }
+  .filebox input { border: none; background: none; padding: 0; }
+  #fileName { font-size: 13px; color: #9fd18b; margin-top: 8px; word-break: break-all; }
+  button { width: 100%; margin-top: 24px; padding: 16px; border: none; border-radius: 12px; background: #2e7d32; color: #fff; font-size: 17px; font-weight: bold; }
+  button:disabled { background: #444; }
+  .bar { height: 10px; background: #222; border-radius: 6px; margin-top: 16px; overflow: hidden; display: none; }
+  .bar > div { height: 100%; width: 0%; background: #4caf50; transition: width .2s; }
+  #status { font-size: 14px; margin-top: 12px; min-height: 20px; }
+  .ok { background: #14351a; border: 1px solid #2e7d32; border-radius: 12px; padding: 18px; margin-top: 20px; display: none; }
+  .ok a { color: #9fd18b; word-break: break-all; }
+  .hint { font-size: 12px; color: #888; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Enviador de Criativos Grivalle</h1>
+  <p class="sub">Envie seu video e o link da postagem de uma vez so. Sem precisar mandar no WhatsApp.</p>
+
+  <label>Seu nome</label>
+  <input id="creatorName" type="text" placeholder="Ex.: Maria Silva">
+
+  <label>Seu @usuario (TikTok / Instagram)</label>
+  <input id="handle" type="text" placeholder="Ex.: @mariaindica">
+
+  <label>Produto do video</label>
+  <select id="product">
+    <option value="MAGM7">Mag M7</option>
+    <option value="CREATINA">Creatina Skin</option>
+  </select>
+
+  <label>Link da postagem (TikTok, Shopee, Instagram ou YouTube)</label>
+  <input id="socialLink" type="url" placeholder="Cole o link do video postado">
+  <div class="hint">Se o video ainda nao foi postado (video para collab), deixe em branco.</div>
+
+  <label>Arquivo do video</label>
+  <div class="filebox">
+    <input id="file" type="file" accept="video/*">
+    <div id="fileName"></div>
+  </div>
+  <div class="hint">Tamanho maximo: 45 MB. Nao feche esta pagina durante o envio.</div>
+
+  <button id="sendBtn" onclick="send()">Enviar video</button>
+  <div class="bar" id="barWrap"><div id="bar"></div></div>
+  <div id="status"></div>
+
+  <div class="ok" id="okBox">
+    <strong>Recebido!</strong>
+    <p>Seu video foi salvo na pasta da Grivalle.</p>
+    <a id="driveLink" href="#" target="_blank">Abrir video no Drive</a>
+  </div>
+</div>
+
+<script>
+  var CREATOR_CODE = new URLSearchParams(location.search).get('c') || '';
+  var ENDPOINT = ''; // <-- paste the Apps Script Web App URL here after deploy
+  var CHUNK = 700 * 1024; // ~700 KB per chunk (base64 safe for Apps Script)
+
+  document.getElementById('file').addEventListener('change', function () {
+    var f = this.files[0];
+    document.getElementById('fileName').textContent = f ? (f.name + ' · ' + (f.size / 1048576).toFixed(1) + ' MB') : '';
+  });
+
+  function setStatus(t) { document.getElementById('status').textContent = t; }
+  function setBar(p) {
+    document.getElementById('barWrap').style.display = 'block';
+    document.getElementById('bar').style.width = p + '%';
+  }
+
+  function readChunk(file, start, size) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var b64 = reader.result.split(',')[1];
+        resolve(b64);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file.slice(start, start + size));
+    });
+  }
+
+  async function send() {
+    var fileInput = document.getElementById('file');
+    var file = fileInput.files[0];
+    var name = document.getElementById('creatorName').value.trim();
+    var handle = document.getElementById('handle').value.trim();
+    if (!file) { setStatus('Escolha o arquivo do video.'); return; }
+    if (!name && !handle) { setStatus('Preencha seu nome ou seu @usuario.'); return; }
+    if (file.size > 45 * 1048576) { setStatus('Video maior que 45 MB. Exporte em qualidade menor.'); return; }
+
+    var btn = document.getElementById('sendBtn');
+    btn.disabled = true;
+    setStatus('Preparando envio...');
+
+    var meta = {
+      creatorCode: CREATOR_CODE,
+      creatorName: name,
+      handle: handle,
+      product: document.getElementById('product').value,
+      socialLink: document.getElementById('socialLink').value.trim(),
+      fileName: file.name,
+      fileSize: file.size,
+      mimeType: file.type || 'video/mp4'
+    };
+
+    if (!ENDPOINT) { setStatus('Pagina ainda nao conectada ao servidor de envio. Avise a equipe Grivalle.'); btn.disabled = false; return; }
+    try {
+      var uploadId = meta.creatorName + '|' + meta.fileName + '|' + meta.fileSize;
+      meta.uploadId = uploadId;
+      var fd = new FormData();
+      fd.append('action', 'start'); fd.append('meta', JSON.stringify(meta));
+      await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: fd });
+      var total = Math.ceil(file.size / CHUNK);
+      for (var i = 0; i < total; i++) {
+        var b64 = await readChunk(file, i * CHUNK, CHUNK);
+        var fc = new FormData();
+        fc.append('action', 'chunk'); fc.append('uploadId', uploadId);
+        fc.append('index', i); fc.append('data', b64);
+        await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: fc });
+        setBar(Math.round(((i + 1) / total) * 100));
+        setStatus('Enviando... ' + Math.round(((i + 1) / total) * 100) + '%');
+      }
+      var ff = new FormData();
+      ff.append('action', 'finish'); ff.append('uploadId', uploadId);
+      await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: ff });
+      setBar(100); setStatus('');
+      document.getElementById('okBox').style.display = 'block';
+      document.getElementById('driveLink').style.display = 'none';
+      btn.textContent = 'Enviado';
+    } catch (e) {
+      setStatus('Erro no envio. Verifique sua internet e tente de novo.');
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>

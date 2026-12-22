@@ -1,0 +1,56 @@
+# Enviador de Criativos Grivalle
+
+One funnel for creators: video file + published post link in a single submission.
+No WhatsApp. Zero AI tokens per upload: code files the video in Drive and writes
+one line to the log sheet. Muse reads only new log lines and updates the Grivalle CRM
+with exactly two things per submission: the Google Drive video link and the social video link.
+
+## Live infrastructure (created 2026-12-22)
+
+- Drive folder: "Enviador de Criativos Grivalle"
+  https://drive.google.com/drive/folders/1wvf1PlDrABeAY82DVzjWc89yJ41wM6QR
+  Shared with Diogo Morandin (morandindiogo@gmail.com), reader.
+  Videos land in a subfolder per month: YYYY-MM.
+- Log sheet (inside the folder): "uploads_log - Enviador de Criativos"
+  https://docs.google.com/spreadsheets/d/1fa330Ajlv0CSNHbPpW8UCuius4IdOhrEJhd10qOdko0
+  Columns: timestamp | creator_code | creator_name | product | platform |
+  social_link | drive_file_id | drive_link | file_name | crm_status
+  crm_status starts as NEW. After Muse logs a row into the CRM, it flips to LOGGED.
+
+## Files
+
+- Code.gs: Apps Script backend. Validates size (max 45 MB), receives the video in
+  chunks, assembles it, names it CODE_handle_PRODUCT_DATE_file, files it in Drive,
+  appends the log line.
+- Index.html: creator page, Portuguese, mobile first. Fields: name, @handle,
+  product (Mag M7 / Creatina Skin), social link (TikTok, Shopee, Instagram, YouTube;
+  blank is allowed for raw collab videos), video file, progress bar.
+  Per-creator link: append ?c=C0123 so the CRM code arrives pre-filled.
+
+## One-time deploy (owner of the Google account only, about 5 minutes)
+
+Google requires the account owner to authorize a script that writes to his Drive.
+Nobody else can do this step, and it is done once.
+
+1. Go to script.google.com with the account that owns the Drive folder.
+2. New project, name it "Enviador de Criativos Grivalle".
+3. Paste Code.gs into Code.gs. Add an HTML file named Index with Index.html content.
+4. Run startUpload once from the editor and approve the Drive/Sheets permissions.
+5. Deploy > New deployment > Web app. Execute as: Me. Access: Anyone.
+6. Copy the Web app URL. That is the creator link. Per creator: URL + ?c=CRM_CODE.
+
+## CRM sync rule (for Muse, lean)
+
+- Read only rows with crm_status = NEW, in the morning summary or on Vitor's ask.
+- Match creator by code first, then by @handle/name in the Grivalle CRM.
+- Write into the CRM record: drive_link as the content/video file link, social_link
+  as the published post link. Nothing else. No video download, no video watching.
+- Flip the row to LOGGED after the CRM write is verified.
+
+## Limits and v2 note
+
+- v1 assembles the file in Apps Script memory: 45 MB cap, page warns the creator.
+  Most TikTok exports are 10 to 30 MB.
+- If big videos become common, v2 swaps the upload step for a Cloudflare Worker
+  that mints a Google Drive resumable upload session (direct phone-to-Drive,
+  no size cap). The page, folder, sheet and CRM rule stay identical.
