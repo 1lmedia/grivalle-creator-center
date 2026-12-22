@@ -43,7 +43,7 @@ function setStatus(id, text, isErr) {
 }
 
 function show(view) {
-  ['view-setup', 'view-login', 'view-signup', 'view-pending', 'view-home', 'view-enviar',
+  ['view-setup', 'view-login', 'view-signup', 'view-onboarding', 'view-pending', 'view-home', 'view-enviar',
    'view-amostra', 'view-cursos', 'view-campanhas', 'view-dados'].forEach(function (id) {
     var el = $(id);
     if (el) el.classList.toggle('on', id === view);
@@ -133,9 +133,11 @@ async function afterLogin() {
     me = ins.data;
   }
   if (me.status !== 'ATIVO') {
-    // Gate de ativacao: sem status ATIVO, so a tela de aguardando.
-    // Nenhuma outra tela abre e nenhum dado dela carrega.
+    // Gate: sem status ATIVO nenhuma tela do app abre.
+    // Quem ainda nao fez o onboarding, faz agora. Quem ja fez,
+    // ve a tela de aguardando ativacao.
     $('appShell').classList.add('hidden');
+    if (!me.onboarding_completed_at) { showOnboarding(); return; }
     showPending();
     return;
   }
@@ -530,7 +532,7 @@ async function saveProfile() {
 function renderAvatars() {
   if (!me) return;
   var initial = (me.name || 'G').trim().charAt(0).toUpperCase() || 'G';
-  [['pfAvatar', 'pfAvatarFallback'], ['homeAvatar', 'homeAvatarFallback']].forEach(function (pair) {
+  [['pfAvatar', 'pfAvatarFallback'], ['homeAvatar', 'homeAvatarFallback'], ['obAvatar', 'obAvatarFallback']].forEach(function (pair) {
     var img = $(pair[0]), fb = $(pair[1]);
     if (!img || !fb) return;
     fb.textContent = initial;
@@ -545,22 +547,73 @@ function renderAvatars() {
   });
 }
 
-async function uploadAvatar(file) {
+async function uploadAvatar(file, statusId) {
+  statusId = statusId || 'avatarStatus';
   if (!file) return;
-  if (file.type.indexOf('image/') !== 0) { setStatus('avatarStatus', 'Escolhe uma imagem (foto), tá?', true); return; }
-  if (file.size > 5 * 1024 * 1024) { setStatus('avatarStatus', 'Foto muito grande. Usa uma de até 5 MB.', true); return; }
+  if (file.type.indexOf('image/') !== 0) { setStatus(statusId, 'Escolhe uma imagem (foto), tá?', true); return; }
+  if (file.size > 5 * 1024 * 1024) { setStatus(statusId, 'Foto muito grande. Usa uma de até 5 MB.', true); return; }
   var ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
   var path = me.id + '/avatar.' + ext;
-  setStatus('avatarStatus', 'Enviando sua foto...');
+  setStatus(statusId, 'Enviando sua foto...');
   var up = await sb.storage.from('avatars').upload(path, file, { upsert: true, contentType: file.type });
-  if (up.error) { setStatus('avatarStatus', 'Não enviou. Tenta de novo.', true); return; }
+  if (up.error) { setStatus(statusId, 'Não enviou. Tenta de novo.', true); return; }
   var pub = sb.storage.from('avatars').getPublicUrl(path);
   var url = pub.data.publicUrl + '?v=' + Date.now();
   var res = await sb.from('creators').update({ avatar_url: url }).eq('id', me.id).select().single();
-  if (res.error) { setStatus('avatarStatus', 'A foto subiu, mas não salvou no perfil. Avisa a equipe.', true); return; }
+  if (res.error) { setStatus(statusId, 'A foto subiu, mas não salvou no perfil. Avisa a equipe.', true); return; }
   me = res.data;
   renderAvatars();
-  setStatus('avatarStatus', 'Pronto! Sua foto nova já está no ar.');
+  setStatus(statusId, 'Pronto! Sua foto nova já está no ar.');
+}
+
+/* ============================================================
+   Onboarding: qualificacao de quem ainda nao e afiliada
+============================================================ */
+var obSel = { sold: null, gmv: null, style: null, channel: null };
+
+function showOnboarding() {
+  renderAvatars();
+  show('view-onboarding');
+}
+
+function wireChips() {
+  document.querySelectorAll('#view-onboarding .chips').forEach(function (group) {
+    var q = group.getAttribute('data-q');
+    group.querySelectorAll('.chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        group.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('on'); });
+        chip.classList.add('on');
+        obSel[q] = chip.getAttribute('data-v');
+        if (q === 'sold') {
+          var showGmv = obSel.sold === 'SIM';
+          $('obGmvWrap').classList.toggle('hidden', !showGmv);
+          obSel.gmv = showGmv ? obSel.gmv : 'NUNCA';
+          if (showGmv && obSel.gmv === 'NUNCA') obSel.gmv = null;
+        }
+      });
+    });
+  });
+}
+
+async function submitOnboarding() {
+  if (!obSel.sold) { setStatus('obStatus', 'Responde se você já vendeu online, tá?', true); return; }
+  if (obSel.sold === 'SIM' && !obSel.gmv) { setStatus('obStatus', 'Conta pra gente quanto você já vendeu no total.', true); return; }
+  if (!obSel.style) { setStatus('obStatus', 'Escolhe como você prefere gravar seus vídeos.', true); return; }
+  if (!obSel.channel) { setStatus('obStatus', 'Conta como você conheceu a Grivalle.', true); return; }
+  var btn = $('obSubmitBtn'); btn.disabled = true;
+  setStatus('obStatus', 'Enviando...');
+  var res = await sb.from('creators').update({
+    sold_online: obSel.sold === 'SIM',
+    gmv_range: obSel.gmv,
+    content_style: obSel.style,
+    discovery_channel: obSel.channel,
+    onboarding_completed_at: new Date().toISOString()
+  }).eq('id', me.id).select().single();
+  btn.disabled = false;
+  if (res.error) { setStatus('obStatus', 'Não enviou. Confere sua internet e tenta de novo.', true); return; }
+  me = res.data;
+  setStatus('obStatus', '');
+  showPending();
 }
 
 /* ============================================================
@@ -613,6 +666,13 @@ function wire() {
     if (this.files && this.files[0]) uploadAvatar(this.files[0]);
     this.value = '';
   });
+  $('obAvatarFile').addEventListener('change', function () {
+    if (this.files && this.files[0]) uploadAvatar(this.files[0], 'obAvatarStatus');
+    this.value = '';
+  });
+  $('obSubmitBtn').addEventListener('click', submitOnboarding);
+  $('obLogoutBtn').addEventListener('click', logOut);
+  wireChips();
 }
 
 async function boot() {

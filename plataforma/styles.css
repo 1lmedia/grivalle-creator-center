@@ -129,3 +129,6 @@ nav.tabbar button.on { color: #35d07f; }
 .avatarSmall.fallback { font-size: 19px; }
 .homeHead { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; }
 .homeHead h1 { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+.chip { padding: 10px 16px; border-radius: 999px; border: 1px solid #2c362c; background: #12160f; color: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.chip.on { background: #35d07f; border-color: #35d07f; color: #06280f; font-weight: 800; }

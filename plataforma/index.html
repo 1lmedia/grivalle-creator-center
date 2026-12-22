@@ -60,6 +60,61 @@
     <p class="switch">Já tem conta? <a id="goLogin">Entrar</a></p>
   </section>
 
+  <!-- ONBOARDING: qualificacao de quem ainda nao e afiliada -->
+  <section class="view" id="view-onboarding">
+    <h1>Só mais um passo</h1>
+    <p class="sub">Conta um pouco de você pra gente. É rapidinho e ajuda a equipe a te atender do jeito certo.</p>
+
+    <label>Sua foto de perfil</label>
+    <div class="avatarBox">
+      <img id="obAvatar" class="avatarBig hidden" alt="Sua foto de perfil">
+      <div id="obAvatarFallback" class="avatarBig fallback">G</div>
+      <div>
+        <label class="btn small" for="obAvatarFile" style="display:inline-block;cursor:pointer;">Enviar minha foto</label>
+        <input id="obAvatarFile" type="file" accept="image/*" class="hidden">
+        <p class="hint" style="margin-top:8px;">Uma foto sua, de preferência com o produto. JPG ou PNG, até 5 MB.</p>
+        <div class="status" id="obAvatarStatus"></div>
+      </div>
+    </div>
+
+    <label>Você já vendeu alguma coisa online? *</label>
+    <div class="chips" data-q="sold">
+      <button type="button" class="chip" data-v="SIM">Sim, já vendi</button>
+      <button type="button" class="chip" data-v="NAO">Ainda não vendi</button>
+    </div>
+
+    <div id="obGmvWrap" class="hidden">
+      <label>Quanto você já vendeu no total? *</label>
+      <div class="chips" data-q="gmv">
+        <button type="button" class="chip" data-v="ATE_1K">Até R$ 1 mil</button>
+        <button type="button" class="chip" data-v="DE_1K_A_10K">R$ 1 mil a R$ 10 mil</button>
+        <button type="button" class="chip" data-v="DE_10K_A_50K">R$ 10 mil a R$ 50 mil</button>
+        <button type="button" class="chip" data-v="MAIS_50K">Mais de R$ 50 mil</button>
+      </div>
+    </div>
+
+    <label>Como você prefere gravar seus vídeos? *</label>
+    <div class="chips" data-q="style">
+      <button type="button" class="chip" data-v="ROSTO">Mostrando meu rosto</button>
+      <button type="button" class="chip" data-v="IA">Com inteligência artificial</button>
+      <button type="button" class="chip" data-v="OS_DOIS">Dos dois jeitos</button>
+    </div>
+
+    <label>Como você conheceu a Grivalle? *</label>
+    <div class="chips" data-q="channel">
+      <button type="button" class="chip" data-v="TIKTOK">TikTok</button>
+      <button type="button" class="chip" data-v="INSTAGRAM">Instagram</button>
+      <button type="button" class="chip" data-v="SHOPEE">Shopee</button>
+      <button type="button" class="chip" data-v="YOUTUBE">YouTube</button>
+      <button type="button" class="chip" data-v="INDICACAO">Indicação de outra criadora</button>
+      <button type="button" class="chip" data-v="OUTRO">Outro</button>
+    </div>
+
+    <button class="btn" id="obSubmitBtn">Enviar e finalizar</button>
+    <div class="status" id="obStatus"></div>
+    <button class="btn ghost" id="obLogoutBtn">Sair da conta</button>
+  </section>
+
   <!-- AGUARDANDO ATIVACAO -->
   <section class="view" id="view-pending">
     <h1>Cadastro recebido</h1>
