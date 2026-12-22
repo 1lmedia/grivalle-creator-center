@@ -1,8 +1,19 @@
 # Enviador de Criativos Grivalle
 
 One funnel for creators: video file + published post link in a single submission.
-First step is a split (Vitor, 2026-12-22): after identifying herself (WhatsApp
-is compulsory and gates both flows), the creator picks ONE of two big cards.
+First step is ONLY the split (Vitor, 2026-12-22, corrected same night): the
+first screen has the two big choice buttons and nothing else, no info fields.
+She clicks a button, and the NEXT step (inside the chosen flow) is where she
+puts her info (name, WhatsApp compulsory, @handle) together with the links
+or the videos. Validation happens when she sends, inside the flow.
+Collab authorization (Vitor, 2026-12-22): an obligatory checkbox in BOTH flows,
+right before the send button. The card shows the authorization text in plain
+creator words (CONSENT_TEXT_V1 in Code.gs, mirrored on the page); unchecked,
+the page blocks the send, and the server blocks it too (requireConsent_ in
+startUpload, createUploadSession and logLinkSubmission). Every log row now
+carries collab_consent_at (column K): the exact moment she accepted, tied to
+her WhatsApp number. That is the evidence the CRM Collab Consent registry
+consumes: date, WhatsApp, and the v1 text saved verbatim.
 - "Quero enviar meus videos": a page optimized only for files. Add/remove video
   blocks, each with its own product and file. One log line per video, with its
   Drive link.

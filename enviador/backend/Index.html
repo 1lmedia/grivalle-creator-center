@@ -36,6 +36,11 @@
   .status { font-size: 14px; margin-top: 12px; min-height: 20px; line-height: 1.4; }
   .ok { background: #14351a; border: 1px solid #2e7d32; border-radius: 12px; padding: 18px; margin-top: 20px; display: none; }
   .ok li { font-size: 13px; color: #cfe8c8; word-break: break-all; margin-top: 4px; }
+  .consent { border: 1px solid #2e7d32; background: #101c10; border-radius: 12px; padding: 14px; margin-top: 18px; }
+  .consent .ct { font-weight: bold; font-size: 15px; display: block; margin-bottom: 6px; }
+  .consent .cd { font-size: 13px; color: #c9d8c4; line-height: 1.5; }
+  .consent label { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; font-weight: bold; font-size: 14px; line-height: 1.4; cursor: pointer; }
+  .consent input[type=checkbox] { width: 24px; height: 24px; flex: none; margin: 0; accent-color: #2e7d32; }
   .view { display: none; }
   .view.on { display: block; }
 </style>
@@ -67,6 +72,7 @@
     <div class="identity-slot"></div>
     <div id="linkItems"></div>
     <button class="addBtn blue" type="button" onclick="addLinkItem()">+ Adicionar outro link</button>
+    <div class="consent-slot"></div>
     <button class="sendBtn blue" id="sendLinksBtn" onclick="sendLinks()">Enviar meus links</button>
     <div class="status" id="statusLinks"></div>
     <div class="ok" id="okLinks">
@@ -84,6 +90,7 @@
     <div class="identity-slot"></div>
     <div id="videoItems"></div>
     <button class="addBtn" type="button" id="addVideoBtn" onclick="addVideoItem()">+ Adicionar outro video</button>
+    <div class="consent-slot"></div>
     <button class="sendBtn" id="sendVideosBtn" onclick="sendVideos()">Enviar meus videos</button>
     <div class="bar" id="barWrap"><div id="bar"></div></div>
     <div class="status" id="statusVideos"></div>
@@ -121,6 +128,27 @@
       '<label>Seu @ no TikTok ou Instagram</label>' +
       '<input class="f-handle" type="text" placeholder="Ex.: @mariaindica">';
     document.querySelectorAll('.identity-slot').forEach(function (slot) { slot.innerHTML = html; });
+  }
+
+  var CONSENT_TEXT = 'Autorizo a Grivalle a postar meus videos no Instagram da marca como publicacao em parceria (collab). A Grivalle escolhe quais videos postar, pode usar meu link da loja na postagem e pode impulsionar a postagem com anuncios. Vale pros proximos videos tambem, e posso cancelar quando quiser.';
+
+  function buildConsent() {
+    var html =
+      '<div class="consent">' +
+      '<span class="ct">Autorizacao pra gente postar seus videos com voce</span>' +
+      '<span class="cd">' + CONSENT_TEXT + '</span>' +
+      '<label><input type="checkbox" class="f-consent"> Autorizo a Grivalle a postar meus videos em collab no Instagram. *</label>' +
+      '</div>';
+    document.querySelectorAll('.consent-slot').forEach(function (slot) { slot.innerHTML = html; });
+  }
+
+  function consentFrom(viewId, statusEl) {
+    var box = document.getElementById(viewId).querySelector('.f-consent');
+    if (!box || !box.checked) {
+      setStatus(statusEl, 'Falta so marcar a autorizacao de collab ali em cima. E ela que permite a gente postar seus videos com voce.');
+      return null;
+    }
+    return { consentAt: new Date().toISOString(), consentTextVersion: 'v1' };
   }
 
   function identityFrom(viewId) {
@@ -208,6 +236,8 @@
   async function sendLinks() {
     var id = identityFrom('view-links');
     if (!checkIdentity(id, 'statusLinks')) return;
+    var consentL = consentFrom('view-links', 'statusLinks');
+    if (!consentL) return;
     var nodes = document.querySelectorAll('#linkItems .item');
     var links = [];
     for (var i = 0; i < nodes.length; i++) {
@@ -222,7 +252,8 @@
       for (var j = 0; j < links.length; j++) {
         await callServer('link', { meta: {
           whatsapp: id.whatsapp, creatorName: id.creatorName, handle: id.handle,
-          product: links[j].product, socialLink: links[j].socialLink
+          product: links[j].product, socialLink: links[j].socialLink,
+          consentAt: consentL.consentAt, consentTextVersion: consentL.consentTextVersion
         }});
       }
       setStatus('statusLinks', '');
@@ -297,6 +328,8 @@
   async function sendVideos() {
     var id = identityFrom('view-videos');
     if (!checkIdentity(id, 'statusVideos')) return;
+    var consentV = consentFrom('view-videos', 'statusVideos');
+    if (!consentV) return;
     var nodes = document.querySelectorAll('#videoItems .item');
     var items = [];
     for (var i = 0; i < nodes.length; i++) {
@@ -321,7 +354,8 @@
           whatsapp: id.whatsapp, creatorName: id.creatorName, handle: id.handle,
           product: it.product, socialLink: '',
           fileName: it.file.name, fileSize: it.file.size,
-          mimeType: it.file.type || 'video/mp4', uploadId: uploadId
+          mimeType: it.file.type || 'video/mp4', uploadId: uploadId,
+          consentAt: consentV.consentAt, consentTextVersion: consentV.consentTextVersion
         };
         setStatus('statusVideos', 'Preparando o Video ' + (j + 1) + ' de ' + items.length + '...');
         var sentDirectly = false;
@@ -360,6 +394,7 @@
   }
 
   buildIdentity();
+  buildConsent();
   addLinkItem();
   addVideoItem();
 </script>
