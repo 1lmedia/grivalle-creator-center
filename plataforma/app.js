@@ -805,7 +805,7 @@ function renderLevel() {
 async function loadStreak() {
   if (!me) return;
   var res = await sb.from('streak_status').select('*').eq('creator_id', me.id).maybeSingle();
-  var s = res.data || { current_streak: 0, freezes_left: 3, status: 'NONE' };
+  var s = res.data || { current_streak: 0, freezes_left: 4, status: 'NONE' };
   var n = Number(s.current_streak || 0);
   if ($('streakNum')) $('streakNum').textContent = n;
   if ($('streakWord')) $('streakWord').textContent = n === 1 ? 'dia de ofensiva' : 'dias de ofensiva';
@@ -818,10 +818,8 @@ async function loadStreak() {
     NONE: 'Poste 1 vídeo ou link hoje para acender a chama.'
   };
   if ($('streakMsg')) $('streakMsg').textContent = msgs[s.status] || msgs.NONE;
-  var f = Number(s.freezes_left == null ? 3 : s.freezes_left);
-  var dots = '';
-  for (var i = 0; i < 3; i++) dots += '<span class="frzDot' + (i < f ? '' : ' used') + '"></span>';
-  if ($('streakFreezes')) $('streakFreezes').innerHTML = 'Congelamentos ' + dots + ' ' + f + ' de 3';
+  var f = Number(s.freezes_left == null ? 4 : s.freezes_left);
+  if ($('streakFreezes')) $('streakFreezes').innerHTML = '<span class="frzDot"></span> ' + f + (f === 1 ? ' congelamento disponível' : ' congelamentos disponíveis') + ' · você ganha +4 a cada 30 dias e eles acumulam';
 }
 
 /* ============================================================
