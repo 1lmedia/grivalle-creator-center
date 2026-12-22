@@ -36,7 +36,7 @@ function setStatus(id, text, isErr) {
 }
 
 function show(view) {
-  ['view-setup', 'view-login', 'view-signup', 'view-home', 'view-enviar',
+  ['view-setup', 'view-login', 'view-signup', 'view-pending', 'view-home', 'view-enviar',
    'view-amostra', 'view-cursos', 'view-campanhas', 'view-dados'].forEach(function (id) {
     var el = $(id);
     if (el) el.classList.toggle('on', id === view);
@@ -123,8 +123,24 @@ async function afterLogin() {
     if (ins.error) { show('view-login'); setStatus('loginStatus', 'Erro ao criar seu cadastro. Avisa a equipe no WhatsApp.', true); return; }
     me = ins.data;
   }
+  if (me.status !== 'ATIVO') {
+    // Gate de ativacao: sem status ATIVO, so a tela de aguardando.
+    // Nenhuma outra tela abre e nenhum dado dela carrega.
+    $('appShell').classList.add('hidden');
+    showPending();
+    return;
+  }
   $('appShell').classList.remove('hidden');
   go('view-home');
+}
+
+function showPending() {
+  var first = (me.name || 'criadora').split(' ')[0];
+  $('pendingName').textContent = first;
+  // NOVO ve a tela padrao. PAUSADO e PERDIDO veem a linha extra
+  // pedindo para falar com a equipe no WhatsApp.
+  $('pendingExtra').classList.toggle('hidden', me.status === 'NOVO');
+  show('view-pending');
 }
 
 async function logOut() {
@@ -506,6 +522,7 @@ function wire() {
   $('goSignup').addEventListener('click', function () { show('view-signup'); });
   $('goLogin').addEventListener('click', function () { show('view-login'); });
   $('logoutBtn').addEventListener('click', logOut);
+  $('pendingLogoutBtn').addEventListener('click', logOut);
   document.querySelectorAll('[data-nav]').forEach(function (el) {
     el.addEventListener('click', function () { go('view-' + el.getAttribute('data-nav')); });
   });
