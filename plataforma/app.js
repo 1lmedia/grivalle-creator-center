@@ -168,6 +168,7 @@ async function loadHome() {
   if (!me) return;
   renderAvatars();
   loadProgress();
+  loadStreak();
   var first = (me.name || 'criadora').split(' ')[0];
   $('homeHello').textContent = 'Oi, ' + first + '!';
 
@@ -796,6 +797,31 @@ function renderLevel() {
     $(ids[4]).textContent = nextText;
   });
 
+}
+
+/* ============================================================
+   Ofensiva (streak): le da view streak_status
+============================================================ */
+async function loadStreak() {
+  if (!me) return;
+  var res = await sb.from('streak_status').select('*').eq('creator_id', me.id).maybeSingle();
+  var s = res.data || { current_streak: 0, freezes_left: 3, status: 'NONE' };
+  var n = Number(s.current_streak || 0);
+  if ($('streakNum')) $('streakNum').textContent = n;
+  if ($('streakWord')) $('streakWord').textContent = n === 1 ? 'dia de ofensiva' : 'dias de ofensiva';
+  if ($('streakFlame')) $('streakFlame').classList.toggle('off', n === 0);
+  var msgs = {
+    POSTED_TODAY: 'Você já postou hoje. A chama está acesa.',
+    AT_RISK: 'Você postou ontem. Poste hoje para a chama não apagar.',
+    FROZEN: 'Um congelamento manteve sua chama acesa. Poste hoje para seguir firme.',
+    BROKEN: 'Sua chama apagou. Poste hoje para começar de novo.',
+    NONE: 'Poste 1 vídeo ou link hoje para acender a chama.'
+  };
+  if ($('streakMsg')) $('streakMsg').textContent = msgs[s.status] || msgs.NONE;
+  var f = Number(s.freezes_left == null ? 3 : s.freezes_left);
+  var dots = '';
+  for (var i = 0; i < 3; i++) dots += '<span class="frzDot' + (i < f ? '' : ' used') + '"></span>';
+  if ($('streakFreezes')) $('streakFreezes').innerHTML = 'Congelamentos ' + dots + ' ' + f + ' de 3';
 }
 
 /* ============================================================

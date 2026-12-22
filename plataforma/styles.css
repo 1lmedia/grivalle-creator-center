@@ -153,3 +153,7 @@ nav.tabbar button.on { color: #35d07f; }
 .evoName { font-size: 12.5px; font-weight: 700; margin-top: 12px; line-height: 1.3; }
 .evoTh { font-size: 11.5px; opacity: .75; margin-top: 2px; }
 .evoHere { font-size: 11px; color: #35d07f; font-weight: 800; margin-top: 3px; }
+.flameWrap { width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 138, 0, .14); color: #FF8A00; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.flameWrap.off { background: rgba(160, 170, 160, .1); color: #4a554a; }
+.frzDot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #7cc4ff; margin: 0 2px; vertical-align: middle; }
+.frzDot.used { background: #333a33; }
