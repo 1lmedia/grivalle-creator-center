@@ -51,10 +51,20 @@ Nobody else can do this step, and it is done once.
   as the published post link. Nothing else. No video download, no video watching.
 - Flip the row to LOGGED after the CRM write is verified.
 
-## Limits and v2 note
+## Limits: the 45 MB cap is gone in v2 (built 2026-12-22)
 
-- v1 assembles the file in Apps Script memory: 45 MB cap, page warns the creator.
-  Most TikTok exports are 10 to 30 MB.
-- If big videos become common, v2 swaps the upload step for a Cloudflare Worker
-  that mints a Google Drive resumable upload session (direct phone-to-Drive,
-  no size cap). The page, folder, sheet and CRM rule stay identical.
+- The 45 MB cap was never a Drive limit (Drive takes files up to 5 TB). It was
+  Apps Script memory: v1 received the video in pieces and assembled it in the
+  script, and Apps Script blobs cap around 50 MB.
+- v2 removes the assembly: createUploadSession in Code.gs uses the account
+  owner's OAuth token to open a Google Drive RESUMABLE upload session, and the
+  creator's phone uploads the video in 16 MB parts DIRECTLY to Drive. Apps
+  Script never touches the bytes. After the last part, logDirectUpload writes
+  the same one log line as v1.
+- Cap is now CONFIG.MAX_DIRECT_MB = 300 in Code.gs (change the number, no other
+  edit). If the direct path ever fails on a small file, the page falls back to
+  the v1 chunked path automatically (45 MB and under).
+- Condition: the direct path needs the page served BY the Apps Script web app
+  (google.script.run is how the page reads the session URL back). So after the
+  one-time deploy, the creator link is the Apps Script Web App URL. The GitHub
+  Pages copy stays as the v1 fallback at 45 MB.

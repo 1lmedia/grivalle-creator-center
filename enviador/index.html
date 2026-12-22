@@ -69,7 +69,7 @@
 <script>
   var ENDPOINT = ''; // Apps Script Web App URL (used only when the page is NOT served by Apps Script)
   var CHUNK = 700 * 1024;
-  var MAX_MB = 45;
+  var MAX_MB = 300; var FALLBACK_MB = 45;
 
   function setStatus(t) { document.getElementById('status').textContent = t; }
   function setBar(p) {
@@ -132,6 +132,8 @@
         if (action === 'start') runner.startUpload(payload.meta);
         else if (action === 'chunk') runner.uploadChunk(payload.uploadId, payload.index, payload.data);
         else if (action === 'finish') runner.finishUpload(payload.uploadId);
+        else if (action === 'session') runner.createUploadSession(payload.meta);
+        else if (action === 'logdirect') runner.logDirectUpload(payload.uploadId, payload.fileId);
       } else {
         if (!ENDPOINT) { reject(new Error('no-endpoint')); return; }
         var fd = new FormData();
@@ -142,6 +144,37 @@
         fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: fd }).then(function () { resolve(true); }, reject);
       }
     });
+  }
+
+
+  var canDirect = function () { return !!(window.google && google.script && google.script.run); };
+
+  // v2: phone -> Drive directly, in 16 MB parts, resumable by the protocol.
+  // Apps Script only created the session; the bytes never pass through it.
+  async function uploadDirect(it, meta, itemIndex, itemCount) {
+    var s = await callServer('session', { meta: meta });
+    if (!s || !s.sessionUrl) throw new Error('no-session');
+    var CH = 16 * 1024 * 1024;
+    var pos = 0, fileId = null;
+    while (pos < it.file.size) {
+      var end = Math.min(pos + CH, it.file.size);
+      var resp = await fetch(s.sessionUrl, {
+        method: 'PUT',
+        headers: { 'Content-Range': 'bytes ' + pos + '-' + (end - 1) + '/' + it.file.size },
+        body: it.file.slice(pos, end)
+      });
+      if (resp.status === 200 || resp.status === 201) {
+        var js = await resp.json();
+        fileId = js.id;
+      } else if (resp.status !== 308) {
+        throw new Error('direct-' + resp.status);
+      }
+      pos = end;
+      var pct = Math.round((pos / it.file.size) * 100);
+      setStatus('Enviando o Video ' + (itemIndex + 1) + ' de ' + itemCount + '... ' + pct + '% · nao fecha a pagina, ta?');
+    }
+    if (!fileId) throw new Error('no-file-id');
+    await callServer('logdirect', { uploadId: meta.uploadId, fileId: fileId });
   }
 
   async function send() {
@@ -156,7 +189,7 @@
     for (var i = 0; i < nodes.length; i++) {
       var f = nodes[i].querySelector('.p-file').files[0];
       if (!f) { setStatus('Falta o arquivo do Video ' + (i + 1) + '. Escolha o video ou toque em Remover.'); return; }
-      if (f.size > MAX_MB * 1048576) { setStatus('O Video ' + (i + 1) + ' passou de ' + MAX_MB + ' MB. Exporta numa qualidade um pouco menor e tenta de novo.'); return; }
+      if (f.size > MAX_MB * 1048576) { setStatus('O Video ' + (i + 1) + ' passou de ' + MAX_MB + ' MB. Esse e o tamanho maximo por video.'); return; }
       items.push({
         file: f,
         product: nodes[i].querySelector('.p-product').value,
@@ -183,17 +216,25 @@
           mimeType: it.file.type || 'video/mp4', uploadId: uploadId
         };
         setStatus('Preparando o Video ' + (j + 1) + ' de ' + items.length + '...');
-        await callServer('start', { meta: meta });
-        var total = Math.ceil(it.file.size / CHUNK);
-        for (var c = 0; c < total; c++) {
-          var b64 = await readChunk(it.file, c * CHUNK, CHUNK);
-          await callServer('chunk', { uploadId: uploadId, index: c, data: b64 });
-          doneChunks++;
-          var pct = Math.round((doneChunks / totalChunks) * 100);
-          setBar(pct);
-          setStatus('Enviando o Video ' + (j + 1) + ' de ' + items.length + '... ' + pct + '% · nao fecha a pagina, ta?');
+        var sentDirectly = false;
+        if (canDirect()) {
+          try { await uploadDirect(it, meta, j, items.length); sentDirectly = true; }
+          catch (eDirect) { if (it.file.size > FALLBACK_MB * 1048576) throw eDirect; }
         }
-        await callServer('finish', { uploadId: uploadId });
+        if (!sentDirectly) {
+          await callServer('start', { meta: meta });
+          var total = Math.ceil(it.file.size / CHUNK);
+          for (var c = 0; c < total; c++) {
+            var b64 = await readChunk(it.file, c * CHUNK, CHUNK);
+            await callServer('chunk', { uploadId: uploadId, index: c, data: b64 });
+            doneChunks++;
+            var pct2 = Math.round((doneChunks / totalChunks) * 100);
+            setBar(pct2);
+            setStatus('Enviando o Video ' + (j + 1) + ' de ' + items.length + '... ' + pct2 + '% · nao fecha a pagina, ta?');
+          }
+          await callServer('finish', { uploadId: uploadId });
+        }
+        setBar(Math.round(((j + 1) / items.length) * 100));
         sentNames.push(it.file.name);
       }
       setBar(100);
