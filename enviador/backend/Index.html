@@ -189,6 +189,7 @@
       <option value="365">365 dias</option>
       <option value="">Nao sei</option>
     </select>
+    <div class="consent-slot"></div>
     <button class="sendBtn gold" id="sendGmvBtn" onclick="sendGmv()">Enviar meu codigo</button>
     <div class="status" id="statusGmv"></div>
     <div class="ok" id="okGmv">
@@ -404,10 +405,12 @@
     btn.disabled = true;
     try {
       setStatus('statusGmv', 'Enviando seu codigo...');
+      var consentG = consentFrom('view-gmv');
       await callServer('gmv', { meta: {
         whatsapp: id.whatsapp, creatorName: id.creatorName, handle: id.handle,
         product: document.getElementById('gmvProduct').value,
-        gmvCode: code, gmvValidityDays: document.getElementById('gmvValidity').value
+        gmvCode: code, gmvValidityDays: document.getElementById('gmvValidity').value,
+        consentAt: consentG.consentAt, consentTextVersion: consentG.consentTextVersion
       }});
       setStatus('statusGmv', '');
       document.getElementById('okGmv').style.display = 'block';
