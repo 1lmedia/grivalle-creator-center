@@ -641,6 +641,143 @@ var LEVELS = [
 ];
 var myProgress = null;
 
+/* ============================================================
+   Molduras de nivel: SVG gerado por codigo.
+   A silhueta cresce com o nivel: broto, raizes, copa, halo.
+   Foto sempre livre no meio (raio 44), ornamento fora do anel.
+============================================================ */
+var FR = { g1: '#2E7D32', g2: '#57B25E', g3: '#8FD07A', wood: '#8D6E63', woodD: '#5D4037', gold: '#C9A227', goldL: '#FFD700' };
+
+function frLeaf(a, dist, s, fill) {
+  return '<g transform="translate(60 60) rotate(' + a + ') translate(0 ' + (-dist) + ') scale(' + s + ')">' +
+    '<path d="M0,0 C6,-3 9,-9 0,-18 C-9,-9 -6,-3 0,0 Z" fill="' + fill + '"/>' +
+    '<path d="M0,-3 L0,-14" stroke="rgba(0,0,0,.28)" stroke-width="1.1" fill="none"/></g>';
+}
+function frPetal(a, dist, s, fill) {
+  return '<g transform="translate(60 60) rotate(' + a + ') translate(0 ' + (-dist) + ') scale(' + s + ')">' +
+    '<path d="M0,0 C8,-2 11,-8 0,-15 C-11,-8 -8,-2 0,0 Z" fill="' + fill + '"/></g>';
+}
+function frArc(from, to, step, dist, s, fills) {
+  var out = '', i = 0;
+  for (var a = from; a <= to; a += step, i++) out += frLeaf(a, dist, s, fills[i % fills.length]);
+  return out;
+}
+function frRing(r, w, stroke) {
+  return '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + stroke + '" stroke-width="' + w + '"/>';
+}
+function frPath(d, stroke, w) {
+  return '<path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="' + (w || 2.4) + '" stroke-linecap="round"/>';
+}
+function frRoots(w) {
+  return frPath('M42,97 q-9,4 -11,12', FR.wood, w) +
+         frPath('M60,103 q0,6 -3,10', FR.wood, w) +
+         frPath('M78,97 q9,4 11,12', FR.wood, w);
+}
+function frTendrils(long) {
+  var d1 = long ? 'M13,78 q-9,-20 4,-36' : 'M13,74 q-7,-15 3,-26';
+  var d2 = long ? 'M107,78 q9,-20 -4,-36' : 'M107,74 q7,-15 -3,-26';
+  return frPath(d1, FR.g2, 2.2) + frPath(d2, FR.g2, 2.2) +
+         frLeaf(-96, 50, .55, FR.g2) + frLeaf(96, 50, .55, FR.g1);
+}
+function frSparkles() {
+  return '<path d="M60,0 l2,5 5,2 -5,2 -2,5 -2,-5 -5,-2 5,-2 Z" fill="' + FR.goldL + '"/>' +
+         '<circle cx="14" cy="26" r="1.8" fill="#FFE9A8"/><circle cx="106" cy="26" r="1.8" fill="#FFE9A8"/>' +
+         '<circle cx="104" cy="88" r="1.5" fill="#FFE9A8"/><circle cx="16" cy="88" r="1.5" fill="#FFE9A8"/>';
+}
+function frRays() {
+  var out = '<g opacity=".65"><animateTransform attributeName="transform" type="rotate" from="0 60 60" to="360 60 60" dur="48s" repeatCount="indefinite"/>';
+  for (var a = 0; a < 360; a += 15) {
+    out += '<line x1="60" y1="1" x2="60" y2="8" stroke="' + FR.goldL + '" stroke-width="2.4" stroke-linecap="round" transform="rotate(' + a + ' 60 60)"/>';
+  }
+  return out + '</g>';
+}
+function frCanopy(step, s, fills, dist) {
+  return frArc(-180, 180 - step, step, dist || 48, s, fills);
+}
+
+function frameSVG(lvl) {
+  if (lvl <= 0) return '<svg viewBox="0 0 120 120">' + frRing(47.5, 2.5, '#3a443a') + '</svg>';
+  var C = LEVELS[lvl - 1].c;
+  var inner = '';
+  if (lvl === 1) {
+    inner = frRing(47.5, 3, C) + frLeaf(-16, 48, .7, FR.g2) + frLeaf(16, 48, .7, FR.g1) +
+            frPath('M60,105 q0,5 -2,8', FR.wood, 2);
+  } else if (lvl === 2) {
+    inner = frRing(47.5, 3, C) + frArc(-24, 24, 24, 48, .8, [FR.g2, FR.g3, FR.g1]) +
+            frLeaf(-150, 48, .6, FR.g1) + frLeaf(150, 48, .6, FR.g2);
+  } else if (lvl === 3) {
+    inner = frRing(47.5, 3.5, C) + frArc(-45, 45, 15, 48, .8, [FR.g1, FR.g2, FR.g3]) +
+            frLeaf(-100, 48, .55, FR.g2) + frLeaf(100, 48, .55, FR.g2);
+  } else if (lvl === 4) {
+    inner = frRing(47.5, 4, C) + frArc(-30, 30, 15, 48, .8, [FR.g2, FR.g1]) + frRoots(2.6);
+  } else if (lvl === 5) {
+    inner = frRing(47.5, 3.5, C) + frArc(-80, 80, 16, 48, .85, [FR.g1, FR.g2, FR.g3]) +
+            frLeaf(-140, 48, .6, FR.g1) + frLeaf(140, 48, .6, FR.g1);
+  } else if (lvl === 6) {
+    inner = frRing(47.5, 3.5, C);
+    for (var a = -60; a <= 60; a += 20) inner += frPetal(a, 48, .95, a % 40 === 0 ? '#F48FB1' : '#EC407A');
+    inner += frLeaf(-140, 48, .6, FR.g2) + frLeaf(180, 48, .6, FR.g1) + frLeaf(140, 48, .6, FR.g2);
+  } else if (lvl === 7) {
+    inner = frRing(47.5, 3.5, C) + frArc(-50, 50, 25, 48, .7, [FR.g2, FR.g1]) + frTendrils(false);
+  } else if (lvl === 8) {
+    inner = frRing(47.5, 4, C) + frCanopy(24, .8, [FR.g1, FR.g2]) + frArc(-168, 168, 24, 43, .5, [FR.g1]);
+  } else if (lvl === 9) {
+    inner = frRing(47.5, 4, C) + frArc(-85, 85, 14, 48, .9, [FR.g1, FR.g2, FR.g3]) +
+            frArc(-70, 70, 18, 54, .65, [FR.g2, FR.g3]) + frRoots(2.6);
+  } else if (lvl === 10) {
+    inner = frRing(53, 1.5, C) + frRing(47.5, 3, C) + frCanopy(20, .85, [FR.g1, FR.g2, FR.g3]) + frRoots(2.6);
+  } else if (lvl === 11) {
+    inner = frRing(53, 1.5, C) + frRing(47.5, 3, C) + frCanopy(18, .9, [FR.g1, FR.g2]) +
+            frArc(-160, 160, 20, 54, .6, [FR.g2, FR.g3]) + frRoots(2.8);
+  } else if (lvl === 12) {
+    inner = frRing(47.5, 4, C) + frCanopy(15, .9, [FR.g1, FR.g2, FR.g3]) + frRoots(3) +
+            '<circle cx="24" cy="34" r="2.2" fill="#FFB74D"/><circle cx="97" cy="30" r="2.2" fill="#FFB74D"/><circle cx="60" cy="10" r="2.2" fill="#FFB74D"/>';
+  } else if (lvl === 13) {
+    inner = frRing(47.5, 4.5, C) + frCanopy(13, .95, [FR.g1, FR.g2, FR.g3, FR.g2]) + frTendrils(true) + frRoots(3);
+  } else if (lvl === 14) {
+    inner = frRing(48, 7, FR.woodD) + frRing(48, 2, FR.wood) +
+            frArc(-90, 90, 13, 50, .95, [FR.g1, FR.g2, FR.g3]) + frRoots(3.4) +
+            '<circle cx="60" cy="111" r="3" fill="' + FR.gold + '"/>';
+  } else if (lvl === 15) {
+    inner = frRing(54, 1.5, FR.gold) + frRing(47.5, 3, FR.goldL) +
+            frCanopy(14, .95, [FR.g1, FR.g2, FR.gold, FR.g3]) + frRoots(3) + frSparkles();
+  } else {
+    inner = frRays() + frRing(54, 1.5, FR.gold) + frRing(47.5, 3.5, FR.goldL) +
+            frCanopy(12, 1, [FR.g1, FR.g2, FR.gold, FR.g3]) + frRoots(3.2) + frSparkles();
+  }
+  return '<svg viewBox="0 0 120 120">' + inner + '</svg>';
+}
+
+function renderFrames() {
+  var lvl = myProgress ? Number(myProgress.level || 0) : 0;
+  var svg = frameSVG(lvl);
+  if ($('homeFrameSvg')) $('homeFrameSvg').innerHTML = svg;
+  if ($('pfFrameSvg')) $('pfFrameSvg').innerHTML = svg;
+  if ($('homeFrame')) $('homeFrame').classList.toggle('lvlMax', lvl >= 16);
+  if ($('pfFrame')) $('pfFrame').classList.toggle('lvlMax', lvl >= 16);
+  buildStrip(lvl);
+}
+
+function buildStrip(cur) {
+  var box = $('lvlLadder');
+  if (!box || !me) return;
+  box.innerHTML = '';
+  var initial = (me.name || 'G').trim().charAt(0).toUpperCase() || 'G';
+  var photo = me.avatar_url
+    ? '<img src="' + esc(me.avatar_url) + '" alt="">'
+    : '<span class="evoFallback">' + esc(initial) + '</span>';
+  LEVELS.forEach(function (L, i) {
+    var n = i + 1;
+    var item = document.createElement('div');
+    item.className = 'evoItem' + (n === cur ? ' now' : (n < cur ? ' done' : ' future'));
+    item.innerHTML = '<span class="frameBox frameEvo">' + photo + '<span class="frameOverlay">' + frameSVG(n) + '</span></span>' +
+      '<div class="evoName">' + n + ' · ' + esc(L.n) + '</div>' +
+      '<div class="evoTh">' + money(L.t) + '</div>' +
+      (n === cur ? '<div class="evoHere">Você está aqui</div>' : '');
+    box.appendChild(item);
+  });
+}
+
 async function loadProgress() {
   if (!me) return;
   var res = await sb.from('creator_progress').select('*').eq('creator_id', me.id).maybeSingle();
@@ -666,12 +803,7 @@ function renderLevel() {
     ? 'Você chegou no nível máximo. Força da Natureza.'
     : 'Faltam ' + money(p.gmv_to_next) + ' para ' + (p.next_level_name || '');
 
-  [['homeRing'], ['pfRing']].forEach(function (pair) {
-    var ring = $(pair[0]);
-    if (!ring) return;
-    ring.classList.toggle('lvlMax', lvl >= 16);
-    ring.style.background = lvl >= 16 ? '' : color;
-  });
+  renderFrames();
   [['lvlName', 'lvlGmv', 'lvlBadge', 'lvlBarFill', 'lvlNext'],
    ['pfLvlName', 'pfLvlGmv', 'pfLvlBadge', 'pfLvlBarFill', 'pfLvlNext']].forEach(function (ids) {
     if (!$(ids[0])) return;
@@ -685,20 +817,6 @@ function renderLevel() {
     $(ids[4]).textContent = nextText;
   });
 
-  var ladder = $('lvlLadder');
-  if (ladder) {
-    ladder.innerHTML = '';
-    LEVELS.forEach(function (L, i) {
-      var n = i + 1;
-      var row = document.createElement('div');
-      row.className = 'lvlRow' + (n === lvl ? ' now' : (n < lvl ? ' done' : ' future'));
-      row.innerHTML = '<span class="dot"></span><span class="ln"></span><span class="th"></span>';
-      row.querySelector('.dot').style.background = L.c;
-      row.querySelector('.ln').textContent = n + ' · ' + L.n + (n < lvl ? ' ✓' : (n === lvl ? ' · você está aqui' : ''));
-      row.querySelector('.th').textContent = money(L.t);
-      ladder.appendChild(row);
-    });
-  }
 }
 
 /* ============================================================
