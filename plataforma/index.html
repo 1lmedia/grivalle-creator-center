@@ -78,8 +78,14 @@
 
     <!-- INICIO -->
     <section class="view" id="view-home">
-      <h1 id="homeHello">Oi!</h1>
-      <p class="sub">Seu resumo de hoje.</p>
+      <div class="homeHead">
+        <img id="homeAvatar" class="avatarSmall hidden" alt="Sua foto">
+        <div id="homeAvatarFallback" class="avatarSmall fallback">G</div>
+        <div>
+          <h1 id="homeHello">Oi!</h1>
+          <p class="sub" style="margin:0;">Seu resumo de hoje.</p>
+        </div>
+      </div>
       <div class="stats">
         <div class="stat gold"><div class="v" id="stScore">0</div><div class="k">Meus pontos</div></div>
         <div class="stat green"><div class="v" id="stSales">R$ 0</div><div class="k">Vendas neste mês</div></div>
@@ -216,6 +222,16 @@
     <section class="view" id="view-dados">
       <h1>Meus dados</h1>
       <p class="sub">Mantenha tudo atualizado. Você preenche uma vez só.</p>
+      <div class="avatarBox">
+        <img id="pfAvatar" class="avatarBig hidden" alt="Sua foto de perfil">
+        <div id="pfAvatarFallback" class="avatarBig fallback">G</div>
+        <div>
+          <label class="btn small" for="avatarFile" style="display:inline-block;cursor:pointer;">Trocar minha foto</label>
+          <input id="avatarFile" type="file" accept="image/*" class="hidden">
+          <p class="hint" style="margin-top:8px;">Uma foto sua, de preferência com o produto. JPG ou PNG, até 5 MB.</p>
+          <div class="status" id="avatarStatus"></div>
+        </div>
+      </div>
       <label>Seu nome</label>
       <input id="pfName" type="text" autocomplete="name">
       <label>Seu WhatsApp</label>

@@ -164,6 +164,7 @@ async function logOut() {
 ============================================================ */
 async function loadHome() {
   if (!me) return;
+  renderAvatars();
   var first = (me.name || 'criadora').split(' ')[0];
   $('homeHello').textContent = 'Oi, ' + first + '!';
 
@@ -473,6 +474,7 @@ function linkVal(links, product, platform) {
 
 function fillProfile() {
   if (!me) return;
+  renderAvatars();
   $('pfName').value = me.name || '';
   $('pfWhats').value = me.whatsapp || '';
   $('pfTiktok').value = me.tiktok_handle || '';
@@ -523,6 +525,45 @@ async function saveProfile() {
 }
 
 /* ============================================================
+   Foto de perfil (bucket avatars, pasta = id da criadora)
+============================================================ */
+function renderAvatars() {
+  if (!me) return;
+  var initial = (me.name || 'G').trim().charAt(0).toUpperCase() || 'G';
+  [['pfAvatar', 'pfAvatarFallback'], ['homeAvatar', 'homeAvatarFallback']].forEach(function (pair) {
+    var img = $(pair[0]), fb = $(pair[1]);
+    if (!img || !fb) return;
+    fb.textContent = initial;
+    if (me.avatar_url) {
+      img.src = me.avatar_url;
+      img.classList.remove('hidden');
+      fb.classList.add('hidden');
+    } else {
+      img.classList.add('hidden');
+      fb.classList.remove('hidden');
+    }
+  });
+}
+
+async function uploadAvatar(file) {
+  if (!file) return;
+  if (file.type.indexOf('image/') !== 0) { setStatus('avatarStatus', 'Escolhe uma imagem (foto), tá?', true); return; }
+  if (file.size > 5 * 1024 * 1024) { setStatus('avatarStatus', 'Foto muito grande. Usa uma de até 5 MB.', true); return; }
+  var ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+  var path = me.id + '/avatar.' + ext;
+  setStatus('avatarStatus', 'Enviando sua foto...');
+  var up = await sb.storage.from('avatars').upload(path, file, { upsert: true, contentType: file.type });
+  if (up.error) { setStatus('avatarStatus', 'Não enviou. Tenta de novo.', true); return; }
+  var pub = sb.storage.from('avatars').getPublicUrl(path);
+  var url = pub.data.publicUrl + '?v=' + Date.now();
+  var res = await sb.from('creators').update({ avatar_url: url }).eq('id', me.id).select().single();
+  if (res.error) { setStatus('avatarStatus', 'A foto subiu, mas não salvou no perfil. Avisa a equipe.', true); return; }
+  me = res.data;
+  renderAvatars();
+  setStatus('avatarStatus', 'Pronto! Sua foto nova já está no ar.');
+}
+
+/* ============================================================
    Inicio do app
 ============================================================ */
 function wire() {
@@ -568,6 +609,10 @@ function wire() {
   $('openEnviadorBtn').addEventListener('click', function () { window.open(ENVIADOR_URL, '_blank'); });
   $('sampleBtn').addEventListener('click', requestSample);
   $('profileBtn').addEventListener('click', saveProfile);
+  $('avatarFile').addEventListener('change', function () {
+    if (this.files && this.files[0]) uploadAvatar(this.files[0]);
+    this.value = '';
+  });
 }
 
 async function boot() {
