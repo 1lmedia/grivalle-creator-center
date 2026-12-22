@@ -102,7 +102,7 @@ function logDirectUpload(uploadId, fileId) {
 }
 
 // Collab authorization text shown on the page, version v1 (accepted by checkbox).
-var CONSENT_TEXT_V1 = 'Autorizo a Grivalle a postar meus videos no Instagram da marca como publicacao em parceria (collab). A Grivalle escolhe quais videos postar, pode usar meu link da loja na postagem e pode impulsionar a postagem com anuncios. Vale pros proximos videos tambem, e posso cancelar quando quiser.';
+var CONSENT_TEXT_V1 = 'Autorizo a Grivalle a publicar estes vídeos em collab comigo no Instagram da marca.';
 
 function doGet(e) {
   var t = HtmlService.createTemplateFromFile('Index');

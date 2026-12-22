@@ -204,14 +204,14 @@
     document.querySelectorAll('.identity-slot').forEach(function (slot) { slot.innerHTML = html; });
   }
 
-  var CONSENT_TEXT = 'Autorizo a Grivalle a postar meus videos no Instagram da marca como publicacao em parceria (collab). A Grivalle escolhe quais videos postar, pode usar meu link da loja na postagem e pode impulsionar a postagem com anuncios. Vale pros proximos videos tambem, e posso cancelar quando quiser.';
+  var CONSENT_TEXT = 'Autorizo a Grivalle a publicar estes vídeos em collab comigo no Instagram da marca.';
 
   function buildConsent() {
     var html =
       '<div class="consent">' +
       '<span class="ct">Autorizacao pra gente postar seus videos com voce (opcional)</span>' +
       '<span class="cd">' + CONSENT_TEXT + '</span>' +
-      '<label><input type="checkbox" class="f-consent"> Autorizo a Grivalle a postar meus videos em collab no Instagram.</label>' +
+      '<label><input type="checkbox" class="f-consent"> Autorizo a Grivalle a publicar estes vídeos em collab comigo no Instagram da marca.</label>' +
       '</div>';
     document.querySelectorAll('.consent-slot').forEach(function (slot) { slot.innerHTML = html; });
   }
