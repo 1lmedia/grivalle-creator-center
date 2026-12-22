@@ -62,13 +62,20 @@ Nobody else can do this step, and it is done once.
 5. Deploy > New deployment > Web app. Execute as: Me. Access: Anyone.
 6. Copy the Web app URL. That is the creator link. Per creator: URL + ?c=CRM_CODE.
 
-## CRM sync rule (for Muse, lean)
+## CRM sync (how each submission lands in the Grivalle CRM)
 
-- Read only rows with crm_status = NEW, in the morning summary or on Vitor's ask.
-- Match creator by WhatsApp number first (that number IS the creator ID in this funnel, because names and handles vary), then by @handle/name in the Grivalle CRM.
-- Write into the CRM record: drive_link as the content/video file link, social_link
-  as the published post link. Nothing else. No video download, no video watching.
-- Flip the row to LOGGED after the CRM write is verified.
+Muse reads only NEW rows of uploads_log and flips each to LOGGED after writing:
+- Video file row: a Conteudos & Ads content item on the creator (matched by
+  WhatsApp first) with the Drive link as the asset. Clickable, downloadable
+  from Drive, searchable by creator, handle and product.
+- Post link row: a posts-registry row (createpost) plus the content item with
+  the social link, so the video is findable and clickable from the creator
+  record and from Conteudos & Ads.
+- GMV code row (platform GMV_CODE, columns L gmv_code and M gmv_validity_days):
+  the code becomes the adCodeId of that creator's matching TikTok content item
+  in Conteudos & Ads, with its validity noted, ready for GMV Max campaigns. If
+  the creator has no video link in the CRM yet, the row stays NEW and is
+  flagged for review instead of being attached blindly.
 
 ## Limits: the 45 MB cap is gone in v2 (built 2026-12-22)
 
@@ -87,3 +94,8 @@ Nobody else can do this step, and it is done once.
   (google.script.run is how the page reads the session URL back). So after the
   one-time deploy, the creator link is the Apps Script Web App URL. The GitHub
   Pages copy stays as the v1 fallback at 45 MB.
+
+Third flow (Vitor, 2026-12-22): GMV code only. The home screen has a third
+button, "Quero enviar meu codigo GMV": identity, one product, the code itself
+and its validity in days. No video file, no post link in this flow. The GMV
+code is the TikTok Shop video authorization (Spark) code used in GMV Max.

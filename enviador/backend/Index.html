@@ -57,6 +57,12 @@
   .choice.alt .d { color: #aec6dd; }
   .choice.alt:hover { border-color: #4a90d9; box-shadow: 0 18px 36px rgba(0,0,0,.5), 0 0 0 4px rgba(74,144,217,.12); }
   .choice.alt:hover .arr { background: rgba(74,144,217,.18); border-color: #4a90d9; }
+  .choice.gold { border-color: rgba(224,170,60,.5); background: linear-gradient(135deg, #2a2110 0%, #1d180b 55%, #14100a 100%); animation-delay: .26s; }
+  .choice.gold .ic { background: linear-gradient(145deg, #e8b64c, #b97f1e); box-shadow: 0 8px 18px rgba(232,182,76,.32), inset 0 1px 0 rgba(255,255,255,.35); }
+  .choice.gold .d { color: #ddd0ae; }
+  .choice.gold:hover { border-color: #e8b64c; box-shadow: 0 18px 36px rgba(0,0,0,.5), 0 0 0 4px rgba(232,182,76,.12); }
+  .choice.gold:hover .arr { background: rgba(232,182,76,.18); border-color: #e8b64c; }
+  .sendBtn.gold { background: linear-gradient(145deg, #e8b64c, #b97f1e); box-shadow: 0 12px 26px rgba(232,182,76,.28), inset 0 1px 0 rgba(255,255,255,.3); }
 
   .backBtn { width: auto; margin: 0 0 8px; padding: 9px 14px; border-radius: 999px; border: 1px solid #333c33; background: #141714; color: #ddd; font-size: 13px; font-weight: 600; cursor: pointer; transition: border-color .2s, transform .15s; }
   .backBtn:hover { border-color: #35d07f; }
@@ -130,6 +136,13 @@
       <span class="d">Ja postou? Cola aqui os links dos videos que voce publicou. Pode colar todos de uma vez.</span></span>
       <span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
     </button>
+
+    <button class="choice gold" onclick="goFlow('gmv')">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L9.5 22 19 10h-6.5z" fill="#fff" stroke="none"/></svg></span>
+      <span class="tx"><span class="t">Quero enviar meu codigo GMV</span>
+      <span class="d">E so o codigo de autorizacao do TikTok Shop, pra gente poder impulsionar seu video nas campanhas. Sem video, sem link, so o codigo.</span></span>
+      <span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>
+    </button>
   </div>
 
   <!-- FLOW A: links only -->
@@ -153,6 +166,34 @@
       <strong>Pronto! Recebemos seus links.</strong>
       <p>A equipe Grivalle ja tem as suas postagens. Obrigado!</p>
       <ul id="sentLinksList"></ul>
+    </div>
+  </div>
+
+  <!-- FLOW C: GMV code only -->
+  <div class="view" id="view-gmv">
+    <button class="backBtn" onclick="goHome()">← Voltar</button>
+    <h2>Codigo GMV do TikTok Shop</h2>
+    <p class="sub">Esse codigo libera o seu video pra Grivalle impulsionar ele nas campanhas do TikTok Shop. Aqui voce manda so o codigo, mais nada.</p>
+    <div class="identity-slot"></div>
+    <label>Qual produto aparece no video desse codigo?</label>
+    <select id="gmvProduct"><option value="MAGM7">Mag M7</option><option value="CREATINA">Creatina Skin</option></select>
+    <label>Seu codigo GMV</label>
+    <textarea id="gmvCode" rows="3" placeholder="Cole aqui o codigo que o TikTok Shop gerou pra voce."></textarea>
+    <div class="hint">Voce gera esse codigo no seu video, nas configuracoes de anuncio (autorizacao de anuncio). Copia e cola aqui.</div>
+    <label>Validade do codigo</label>
+    <select id="gmvValidity">
+      <option value="30">30 dias</option>
+      <option value="7">7 dias</option>
+      <option value="60">60 dias</option>
+      <option value="180">180 dias</option>
+      <option value="365">365 dias</option>
+      <option value="">Nao sei</option>
+    </select>
+    <button class="sendBtn gold" id="sendGmvBtn" onclick="sendGmv()">Enviar meu codigo</button>
+    <div class="status" id="statusGmv"></div>
+    <div class="ok" id="okGmv">
+      <strong>Pronto! Recebemos seu codigo.</strong>
+      <p>A equipe Grivalle ja pode usar seu video nas campanhas. Obrigado!</p>
     </div>
   </div>
 
@@ -184,7 +225,7 @@
   var FALLBACK_MB = 45;
 
   function show(view) {
-    ['view-home', 'view-links', 'view-videos'].forEach(function (id) {
+    ['view-home', 'view-links', 'view-videos', 'view-gmv'].forEach(function (id) {
       document.getElementById(id).classList.toggle('on', id === view);
     });
     window.scrollTo(0, 0);
@@ -240,7 +281,7 @@
   }
 
   function goFlow(flow) {
-    show(flow === 'links' ? 'view-links' : 'view-videos');
+    show(flow === 'links' ? 'view-links' : (flow === 'gmv' ? 'view-gmv' : 'view-videos'));
   }
 
   function setStatus(el, t) { document.getElementById(el).textContent = t; }
@@ -260,6 +301,7 @@
         else if (action === 'session') runner.createUploadSession(payload.meta);
         else if (action === 'logdirect') runner.logDirectUpload(payload.uploadId, payload.fileId);
         else if (action === 'link') runner.logLinkSubmission(payload.meta);
+        else if (action === 'gmv') runner.logGmvCodeSubmission(payload.meta);
       } else {
         if (!ENDPOINT) { reject(new Error('no-endpoint')); return; }
         var fd = new FormData();
@@ -348,6 +390,30 @@
       btn.textContent = 'Links enviados';
     } catch (e) {
       friendlyError(e, 'statusLinks');
+      btn.disabled = false;
+    }
+  }
+
+  // ---------- FLOW C: GMV code only ----------
+  async function sendGmv() {
+    var id = identityFrom('view-gmv');
+    if (!checkIdentity(id, 'statusGmv')) return;
+    var code = document.getElementById('gmvCode').value.trim();
+    if (code.length < 4) { setStatus('statusGmv', 'Cola seu codigo GMV ali em cima.'); return; }
+    var btn = document.getElementById('sendGmvBtn');
+    btn.disabled = true;
+    try {
+      setStatus('statusGmv', 'Enviando seu codigo...');
+      await callServer('gmv', { meta: {
+        whatsapp: id.whatsapp, creatorName: id.creatorName, handle: id.handle,
+        product: document.getElementById('gmvProduct').value,
+        gmvCode: code, gmvValidityDays: document.getElementById('gmvValidity').value
+      }});
+      setStatus('statusGmv', '');
+      document.getElementById('okGmv').style.display = 'block';
+      btn.textContent = 'Codigo enviado';
+    } catch (e) {
+      friendlyError(e, 'statusGmv');
       btn.disabled = false;
     }
   }

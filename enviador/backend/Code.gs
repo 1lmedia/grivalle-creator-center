@@ -31,13 +31,15 @@ function appendRow_(meta, fileId, driveLink, fileName) {
     (meta.whatsapp || '').replace(/\D/g, ''),
     meta.creatorName || '',
     meta.product || '',
-    detectPlatform(meta.socialLink),
+    meta.platformOverride || detectPlatform(meta.socialLink),
     meta.socialLink || '',
     fileId || '',
     driveLink || '',
     fileName || '',
     'NEW',
-    meta.consentAt || ''
+    meta.consentAt || '',
+    meta.gmvCode || '',
+    meta.gmvValidityDays || ''
   ]);
 }
 
@@ -55,6 +57,24 @@ function logLinkSubmission(meta) {
   }
   appendRow_(meta, '', '', '');
   return { ok: true, platform: detectPlatform(meta.socialLink) };
+}
+
+// GMV flow: creator sends ONLY the TikTok Shop video authorization code
+// (the Spark/video code used in GMV Max campaigns). One log line per code,
+// platform GMV_CODE, code in its own column; the CRM sync attaches it as the
+// adCodeId of that creator's content item in Conteudos & Ads.
+function logGmvCodeSubmission(meta) {
+  if (!meta || !meta.gmvCode || String(meta.gmvCode).trim().length < 4) {
+    throw new Error('Codigo GMV obrigatorio.');
+  }
+  if (!meta.whatsapp || String(meta.whatsapp).replace(/\D/g, '').length < 10) {
+    throw new Error('WhatsApp obrigatorio: informe seu numero com DDD.');
+  }
+  meta.gmvCode = String(meta.gmvCode).trim();
+  meta.platformOverride = 'GMV_CODE';
+  meta.socialLink = '';
+  appendRow_(meta, '', '', '');
+  return { ok: true };
 }
 
 // ---- v2: direct resumable upload (up to CONFIG.MAX_DIRECT_MB) ----
@@ -199,7 +219,10 @@ function finishUpload(uploadId) {
     file.getId(),
     driveLink,
     finalName,
-    'NEW'
+    'NEW',
+    meta.consentAt || '',
+    '',
+    ''
   ]);
 
   return { driveLink: driveLink, fileName: finalName, platform: platform };
@@ -218,6 +241,7 @@ function doPost(e) {
     else if (p.action === 'session') out = { ok: true, result: createUploadSession(JSON.parse(p.meta)) };
     else if (p.action === 'logdirect') out = { ok: true, result: logDirectUpload(p.uploadId, p.fileId) };
     else if (p.action === 'link') out = { ok: true, result: logLinkSubmission(JSON.parse(p.meta)) };
+    else if (p.action === 'gmv') out = { ok: true, result: logGmvCodeSubmission(JSON.parse(p.meta)) };
     else out = { ok: false, error: 'unknown action' };
   } catch (err) { out = { ok: false, error: String(err) }; }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
