@@ -7,74 +7,69 @@
   body { margin: 0; background: #0f0f0f; color: #fff; padding: 20px 16px 40px; }
   .wrap { max-width: 480px; margin: 0 auto; }
   h1 { font-size: 22px; margin: 8px 0 4px; }
-  p.sub { color: #bbb; font-size: 14px; margin: 0 0 20px; }
+  p.sub { color: #bbb; font-size: 14px; margin: 0 0 16px; line-height: 1.45; }
+  .steps div { background: #161616; border: 1px solid #2a2a2a; border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 8px; }
+  .steps strong { color: #4caf50; margin-right: 6px; }
   label { display: block; font-size: 14px; margin: 16px 0 6px; font-weight: bold; }
   input, select { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #333; background: #1c1c1c; color: #fff; font-size: 16px; }
-  .filebox { border: 2px dashed #444; border-radius: 12px; padding: 22px; text-align: center; background: #161616; }
+  .hint { font-size: 12px; color: #888; margin-top: 6px; line-height: 1.4; }
+  .item { border: 1px solid #2a2a2a; border-radius: 12px; padding: 14px; margin-top: 14px; background: #131313; }
+  .item-head { display: flex; justify-content: space-between; align-items: center; }
+  .item-head strong { font-size: 15px; }
+  .removeBtn { width: auto; margin: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid #553; background: #2a1515; color: #f2a0a0; font-size: 13px; font-weight: bold; }
+  .removeBtn:disabled { opacity: .35; }
+  .filebox { border: 2px dashed #444; border-radius: 12px; padding: 16px; text-align: center; background: #161616; margin-top: 6px; }
   .filebox input { border: none; background: none; padding: 0; }
-  #fileName { font-size: 13px; color: #9fd18b; margin-top: 8px; word-break: break-all; }
-  button { width: 100%; margin-top: 24px; padding: 16px; border: none; border-radius: 12px; background: #2e7d32; color: #fff; font-size: 17px; font-weight: bold; }
-  button:disabled { background: #444; }
+  .fileName { font-size: 13px; color: #9fd18b; margin-top: 8px; word-break: break-all; }
+  #addBtn { width: 100%; margin-top: 14px; padding: 14px; border-radius: 12px; border: 2px dashed #2e7d32; background: #12240f; color: #9fd18b; font-size: 15px; font-weight: bold; }
+  #sendBtn { width: 100%; margin-top: 22px; padding: 16px; border: none; border-radius: 12px; background: #2e7d32; color: #fff; font-size: 17px; font-weight: bold; }
+  #sendBtn:disabled { background: #444; }
   .bar { height: 10px; background: #222; border-radius: 6px; margin-top: 16px; overflow: hidden; display: none; }
   .bar > div { height: 100%; width: 0%; background: #4caf50; transition: width .2s; }
-  #status { font-size: 14px; margin-top: 12px; min-height: 20px; }
+  #status { font-size: 14px; margin-top: 12px; min-height: 20px; line-height: 1.4; }
   .ok { background: #14351a; border: 1px solid #2e7d32; border-radius: 12px; padding: 18px; margin-top: 20px; display: none; }
-  .ok a { color: #9fd18b; word-break: break-all; }
-  .hint { font-size: 12px; color: #888; margin-top: 6px; }
+  .ok li { font-size: 13px; color: #cfe8c8; word-break: break-all; margin-top: 4px; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Enviador de Criativos Grivalle</h1>
-  <p class="sub">Envie seu video e o link da postagem de uma vez so. Sem precisar mandar no WhatsApp.</p>
+  <h1>Envie seus videos pra Grivalle</h1>
+  <p class="sub">Postou um video? Manda ele pra gente por aqui. Leva menos de 1 minuto, ele chega na qualidade original, e voce pode mandar varios de uma vez.</p>
+  <div class="steps">
+    <div><strong>1</strong> Cole o link da sua postagem</div>
+    <div><strong>2</strong> Escolha o arquivo do video</div>
+    <div><strong>3</strong> Quer mandar outro? Toque em adicionar. Depois e so enviar.</div>
+  </div>
 
   <label>Seu nome</label>
   <input id="creatorName" type="text" placeholder="Ex.: Maria Silva">
 
   <label>Seu WhatsApp (com DDD) *</label>
   <input id="whatsapp" type="tel" required placeholder="Ex.: 11 99999-9999">
-  <div class="hint">E pelo seu numero que a gente identifica voce, sempre use o mesmo.</div>
-  <div class="hint">Campo com * e obrigatorio.</div>
+  <div class="hint">E assim que a gente reconhece voce. Use sempre o mesmo numero, ta? Os campos com * precisam ser preenchidos.</div>
 
-  <label>Seu @usuario (TikTok / Instagram)</label>
+  <label>Seu @ no TikTok ou Instagram</label>
   <input id="handle" type="text" placeholder="Ex.: @mariaindica">
 
-  <label>Produto do video</label>
-  <select id="product">
-    <option value="MAGM7">Mag M7</option>
-    <option value="CREATINA">Creatina Skin</option>
-  </select>
+  <div id="items"></div>
 
-  <label>Link da postagem (TikTok, Shopee, Instagram ou YouTube)</label>
-  <input id="socialLink" type="url" placeholder="Cole o link do video postado">
-  <div class="hint">Se o video ainda nao foi postado (video para collab), deixe em branco.</div>
+  <button id="addBtn" type="button" onclick="addItem()">+ Adicionar outro video</button>
 
-  <label>Arquivo do video</label>
-  <div class="filebox">
-    <input id="file" type="file" accept="video/*">
-    <div id="fileName"></div>
-  </div>
-  <div class="hint">Tamanho maximo: 45 MB. Nao feche esta pagina durante o envio.</div>
-
-  <button id="sendBtn" onclick="send()">Enviar video</button>
+  <button id="sendBtn" onclick="send()">Enviar meus videos</button>
   <div class="bar" id="barWrap"><div id="bar"></div></div>
   <div id="status"></div>
 
   <div class="ok" id="okBox">
-    <strong>Recebido!</strong>
-    <p>Seu video foi salvo na pasta da Grivalle.</p>
-    <a id="driveLink" href="#" target="_blank">Abrir video no Drive</a>
+    <strong>Pronto! Seus videos chegaram pra gente.</strong>
+    <p>A equipe Grivalle ja tem seus videos e os links das postagens. Obrigado!</p>
+    <ul id="sentList"></ul>
   </div>
 </div>
 
 <script>
-  var CREATOR_CODE = '<?= creatorCode ?>';
-  var CHUNK = 700 * 1024; // ~700 KB per chunk (base64 safe for Apps Script)
-
-  document.getElementById('file').addEventListener('change', function () {
-    var f = this.files[0];
-    document.getElementById('fileName').textContent = f ? (f.name + ' · ' + (f.size / 1048576).toFixed(1) + ' MB') : '';
-  });
+  var ENDPOINT = ''; // Apps Script Web App URL (used only when the page is NOT served by Apps Script)
+  var CHUNK = 700 * 1024;
+  var MAX_MB = 45;
 
   function setStatus(t) { document.getElementById('status').textContent = t; }
   function setBar(p) {
@@ -82,76 +77,141 @@
     document.getElementById('bar').style.width = p + '%';
   }
 
+  function addItem() {
+    var box = document.getElementById('items');
+    var n = box.children.length + 1;
+    var div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML =
+      '<div class="item-head"><strong>Video ' + n + '</strong>' +
+      '<button type="button" class="removeBtn" onclick="removeItem(this)">Remover</button></div>' +
+      '<label>Qual produto aparece neste video?</label>' +
+      '<select class="p-product"><option value="MAGM7">Mag M7</option><option value="CREATINA">Creatina Skin</option></select>' +
+      '<label>Link desta postagem</label>' +
+      '<input class="p-link" type="url" placeholder="Cole o link do video postado">' +
+      '<div class="hint">Pode ser do TikTok, da Shopee, do Instagram ou do YouTube. Ainda nao postou? Sem problema: deixa em branco e manda so o video.</div>' +
+      '<label>O arquivo deste video</label>' +
+      '<div class="filebox"><input class="p-file" type="file" accept="video/*"><div class="fileName"></div></div>' +
+      '<div class="hint">Ate ' + MAX_MB + ' MB por video.</div>';
+    div.querySelector('.p-file').addEventListener('change', function () {
+      var f = this.files[0];
+      div.querySelector('.fileName').textContent = f ? (f.name + ' · ' + (f.size / 1048576).toFixed(1) + ' MB') : '';
+    });
+    box.appendChild(div);
+    refreshItems();
+  }
+
+  function removeItem(btn) {
+    btn.closest('.item').remove();
+    refreshItems();
+  }
+
+  function refreshItems() {
+    var items = document.querySelectorAll('#items .item');
+    items.forEach(function (it, i) {
+      it.querySelector('.item-head strong').textContent = 'Video ' + (i + 1);
+      it.querySelector('.removeBtn').disabled = items.length <= 1;
+    });
+  }
+
   function readChunk(file, start, size) {
     return new Promise(function (resolve, reject) {
       var reader = new FileReader();
-      reader.onload = function () {
-        var b64 = reader.result.split(',')[1];
-        resolve(b64);
-      };
+      reader.onload = function () { resolve(reader.result.split(',')[1]); };
       reader.onerror = reject;
       reader.readAsDataURL(file.slice(start, start + size));
     });
   }
 
+  // One transport for both homes of this page:
+  // served by Apps Script -> google.script.run; on GitHub Pages -> fetch to ENDPOINT.
+  function callServer(action, payload) {
+    return new Promise(function (resolve, reject) {
+      if (window.google && google.script && google.script.run) {
+        var runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+        if (action === 'start') runner.startUpload(payload.meta);
+        else if (action === 'chunk') runner.uploadChunk(payload.uploadId, payload.index, payload.data);
+        else if (action === 'finish') runner.finishUpload(payload.uploadId);
+      } else {
+        if (!ENDPOINT) { reject(new Error('no-endpoint')); return; }
+        var fd = new FormData();
+        fd.append('action', action);
+        Object.keys(payload).forEach(function (k) {
+          fd.append(k, typeof payload[k] === 'object' ? JSON.stringify(payload[k]) : payload[k]);
+        });
+        fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: fd }).then(function () { resolve(true); }, reject);
+      }
+    });
+  }
+
   async function send() {
-    var fileInput = document.getElementById('file');
-    var file = fileInput.files[0];
     var name = document.getElementById('creatorName').value.trim();
     var handle = document.getElementById('handle').value.trim();
-    if (!file) { setStatus('Escolha o arquivo do video.'); return; }
-    if (!name && !handle) { setStatus('Preencha seu nome ou seu @usuario.'); return; }
     var whatsapp = document.getElementById('whatsapp').value.replace(/\D/g, '');
-    if (whatsapp.length < 10) { setStatus('Preencha seu WhatsApp com DDD.'); return; }
-    if (file.size > 45 * 1048576) { setStatus('Video maior que 45 MB. Exporte em qualidade menor.'); return; }
+    if (whatsapp.length < 10) { setStatus('Falta seu WhatsApp com DDD. E ele que identifica voce.'); return; }
+    if (!name && !handle) { setStatus('Me fala seu nome ou seu @, pra gente saber quem enviou.'); return; }
+
+    var items = [];
+    var nodes = document.querySelectorAll('#items .item');
+    for (var i = 0; i < nodes.length; i++) {
+      var f = nodes[i].querySelector('.p-file').files[0];
+      if (!f) { setStatus('Falta o arquivo do Video ' + (i + 1) + '. Escolha o video ou toque em Remover.'); return; }
+      if (f.size > MAX_MB * 1048576) { setStatus('O Video ' + (i + 1) + ' passou de ' + MAX_MB + ' MB. Exporta numa qualidade um pouco menor e tenta de novo.'); return; }
+      items.push({
+        file: f,
+        product: nodes[i].querySelector('.p-product').value,
+        socialLink: nodes[i].querySelector('.p-link').value.trim()
+      });
+    }
 
     var btn = document.getElementById('sendBtn');
     btn.disabled = true;
-    setStatus('Preparando envio...');
+    document.getElementById('addBtn').disabled = true;
 
-    var meta = {
-      creatorCode: CREATOR_CODE,
-      whatsapp: whatsapp,
-      creatorName: name,
-      handle: handle,
-      product: document.getElementById('product').value,
-      socialLink: document.getElementById('socialLink').value.trim(),
-      fileName: file.name,
-      fileSize: file.size,
-      mimeType: file.type || 'video/mp4'
-    };
+    var totalChunks = items.reduce(function (s, it) { return s + Math.ceil(it.file.size / CHUNK); }, 0);
+    var doneChunks = 0;
+    var sentNames = [];
 
-    google.script.run.withSuccessHandler(async function (uploadId) {
-      try {
-        var total = Math.ceil(file.size / CHUNK);
-        for (var i = 0; i < total; i++) {
-          var b64 = await readChunk(file, i * CHUNK, CHUNK);
-          await new Promise(function (res, rej) {
-            google.script.run.withSuccessHandler(res).withFailureHandler(rej)
-              .uploadChunk(uploadId, i, b64);
-          });
-          setBar(Math.round(((i + 1) / total) * 100));
-          setStatus('Enviando... ' + Math.round(((i + 1) / total) * 100) + '%');
+    try {
+      for (var j = 0; j < items.length; j++) {
+        var it = items[j];
+        var uploadId = whatsapp + '|' + Date.now() + '|' + j + '|' + it.file.name;
+        var meta = {
+          whatsapp: whatsapp, creatorName: name, handle: handle,
+          product: it.product, socialLink: it.socialLink,
+          fileName: it.file.name, fileSize: it.file.size,
+          mimeType: it.file.type || 'video/mp4', uploadId: uploadId
+        };
+        setStatus('Preparando o Video ' + (j + 1) + ' de ' + items.length + '...');
+        await callServer('start', { meta: meta });
+        var total = Math.ceil(it.file.size / CHUNK);
+        for (var c = 0; c < total; c++) {
+          var b64 = await readChunk(it.file, c * CHUNK, CHUNK);
+          await callServer('chunk', { uploadId: uploadId, index: c, data: b64 });
+          doneChunks++;
+          var pct = Math.round((doneChunks / totalChunks) * 100);
+          setBar(pct);
+          setStatus('Enviando o Video ' + (j + 1) + ' de ' + items.length + '... ' + pct + '% · nao fecha a pagina, ta?');
         }
-        setStatus('Finalizando...');
-        google.script.run.withSuccessHandler(function (r) {
-          setBar(100);
-          setStatus('');
-          document.getElementById('okBox').style.display = 'block';
-          var a = document.getElementById('driveLink');
-          a.href = r.driveLink; a.textContent = r.driveLink;
-          btn.textContent = 'Enviado';
-        }).withFailureHandler(function (err) {
-          setStatus('Erro ao finalizar: ' + err.message); btn.disabled = false;
-        }).finishUpload(uploadId);
-      } catch (e) {
-        setStatus('Erro no envio. Verifique sua internet e tente de novo.');
-        btn.disabled = false;
+        await callServer('finish', { uploadId: uploadId });
+        sentNames.push(it.file.name);
       }
-    }).withFailureHandler(function (err) {
-      setStatus('Erro: ' + err.message); btn.disabled = false;
-    }).startUpload(meta);
+      setBar(100);
+      setStatus('');
+      var ul = document.getElementById('sentList');
+      ul.innerHTML = '';
+      sentNames.forEach(function (n) { var li = document.createElement('li'); li.textContent = n; ul.appendChild(li); });
+      document.getElementById('okBox').style.display = 'block';
+      btn.textContent = 'Videos enviados';
+    } catch (e) {
+      if (e && e.message === 'no-endpoint') setStatus('Estamos com um probleminha aqui. Tenta de novo em alguns minutos.');
+      else setStatus('Algo deu errado no envio. Confere sua internet e tenta de novo.');
+      btn.disabled = false;
+      document.getElementById('addBtn').disabled = false;
+    }
   }
+
+  addItem();
 </script>
 </body>
 </html>

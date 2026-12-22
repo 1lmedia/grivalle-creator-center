@@ -1,6 +1,10 @@
 # Enviador de Criativos Grivalle
 
 One funnel for creators: video file + published post link in a single submission.
+The creator can add as many videos as she wants in one submission: each video
+block has its own product, post link and file, with add/remove buttons, and each
+video becomes ONE line in the log (its own Drive link + social link pair).
+All page copy is written for the creator, the user of the page, never for the operator.
 No WhatsApp. Zero AI tokens per upload: code files the video in Drive and writes
 one line to the log sheet. Muse reads only new log lines and updates the Grivalle CRM
 with exactly two things per submission: the Google Drive video link and the social video link.
