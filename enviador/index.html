@@ -43,20 +43,10 @@
 <body>
 <div class="wrap">
 
-  <!-- STEP 1: who are you + what do you want to send -->
+  <!-- STEP 1: choice only. No info here; info comes on the next step. -->
   <div class="view on" id="view-home">
     <h1>Central de envios Grivalle</h1>
-    <p class="sub">Oi! Primeiro me conta quem e voce, depois escolha o que voce quer mandar pra gente.</p>
-
-    <label>Seu nome</label>
-    <input id="creatorName" type="text" placeholder="Ex.: Maria Silva">
-
-    <label>Seu WhatsApp (com DDD) *</label>
-    <input id="whatsapp" type="tel" required placeholder="Ex.: 11 99999-9999">
-    <div class="hint">E assim que a gente reconhece voce. Use sempre o mesmo numero, ta?</div>
-
-    <label>Seu @ no TikTok ou Instagram</label>
-    <input id="handle" type="text" placeholder="Ex.: @mariaindica">
+    <p class="sub">Oi! O que voce quer mandar pra gente hoje?</p>
 
     <button class="choice" onclick="goFlow('videos')">
       <span class="t">Quero enviar meus videos</span>
@@ -67,8 +57,6 @@
       <span class="t">Quero enviar links das minhas postagens</span>
       <span class="d">Ja postou? Cola aqui os links dos videos que voce publicou. Pode colar todos de uma vez.</span>
     </button>
-
-    <div class="status" id="statusHome"></div>
   </div>
 
   <!-- FLOW A: links only -->
@@ -76,6 +64,7 @@
     <button class="backBtn" onclick="goHome()">← Voltar</button>
     <h2>Links das suas postagens</h2>
     <p class="sub">Cola o link de cada video que voce postou. Quer mandar mais? Toque em adicionar outro link.</p>
+    <div class="identity-slot"></div>
     <div id="linkItems"></div>
     <button class="addBtn blue" type="button" onclick="addLinkItem()">+ Adicionar outro link</button>
     <button class="sendBtn blue" id="sendLinksBtn" onclick="sendLinks()">Enviar meus links</button>
@@ -92,6 +81,7 @@
     <button class="backBtn" onclick="goHome()">← Voltar</button>
     <h2>Seus videos</h2>
     <p class="sub">Escolha os arquivos dos videos que voce gravou. Pode mandar varios de uma vez, e eles chegam na qualidade original.</p>
+    <div class="identity-slot"></div>
     <div id="videoItems"></div>
     <button class="addBtn" type="button" id="addVideoBtn" onclick="addVideoItem()">+ Adicionar outro video</button>
     <button class="sendBtn" id="sendVideosBtn" onclick="sendVideos()">Enviar meus videos</button>
@@ -120,20 +110,35 @@
   }
   function goHome() { show('view-home'); }
 
-  function identity() {
+  // The info block lives INSIDE each flow (step 2), not on the first screen.
+  function buildIdentity() {
+    var html =
+      '<label>Seu nome</label>' +
+      '<input class="f-name" type="text" placeholder="Ex.: Maria Silva">' +
+      '<label>Seu WhatsApp (com DDD) *</label>' +
+      '<input class="f-whats" type="tel" required placeholder="Ex.: 11 99999-9999">' +
+      '<div class="hint">E assim que a gente reconhece voce. Use sempre o mesmo numero, ta?</div>' +
+      '<label>Seu @ no TikTok ou Instagram</label>' +
+      '<input class="f-handle" type="text" placeholder="Ex.: @mariaindica">';
+    document.querySelectorAll('.identity-slot').forEach(function (slot) { slot.innerHTML = html; });
+  }
+
+  function identityFrom(viewId) {
+    var v = document.getElementById(viewId);
     return {
-      creatorName: document.getElementById('creatorName').value.trim(),
-      handle: document.getElementById('handle').value.trim(),
-      whatsapp: document.getElementById('whatsapp').value.replace(/\D/g, '')
+      creatorName: v.querySelector('.f-name').value.trim(),
+      handle: v.querySelector('.f-handle').value.trim(),
+      whatsapp: v.querySelector('.f-whats').value.replace(/\D/g, '')
     };
   }
 
+  function checkIdentity(id, statusEl) {
+    if (id.whatsapp.length < 10) { setStatus(statusEl, 'Falta seu WhatsApp com DDD. E ele que identifica voce.'); return false; }
+    if (!id.creatorName && !id.handle) { setStatus(statusEl, 'Me fala seu nome ou seu @, pra gente saber quem esta enviando.'); return false; }
+    return true;
+  }
+
   function goFlow(flow) {
-    var id = identity();
-    var st = document.getElementById('statusHome');
-    if (id.whatsapp.length < 10) { st.textContent = 'Falta seu WhatsApp com DDD. E ele que identifica voce.'; return; }
-    if (!id.creatorName && !id.handle) { st.textContent = 'Me fala seu nome ou seu @, pra gente saber quem esta enviando.'; return; }
-    st.textContent = '';
     show(flow === 'links' ? 'view-links' : 'view-videos');
   }
 
@@ -201,7 +206,8 @@
   }
 
   async function sendLinks() {
-    var id = identity();
+    var id = identityFrom('view-links');
+    if (!checkIdentity(id, 'statusLinks')) return;
     var nodes = document.querySelectorAll('#linkItems .item');
     var links = [];
     for (var i = 0; i < nodes.length; i++) {
@@ -289,7 +295,8 @@
   }
 
   async function sendVideos() {
-    var id = identity();
+    var id = identityFrom('view-videos');
+    if (!checkIdentity(id, 'statusVideos')) return;
     var nodes = document.querySelectorAll('#videoItems .item');
     var items = [];
     for (var i = 0; i < nodes.length; i++) {
@@ -352,6 +359,7 @@
     }
   }
 
+  buildIdentity();
   addLinkItem();
   addVideoItem();
 </script>
