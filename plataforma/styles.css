@@ -119,3 +119,5 @@ nav.tabbar button.on { color: #35d07f; }
 .setup { border: 1px solid rgba(232,182,76,.5); background: linear-gradient(160deg, #241c0d, #171204); border-radius: 16px; padding: 20px; margin-top: 18px; }
 .setup code { color: #e8cf8f; word-break: break-all; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.checkline { display: flex; gap: 8px; align-items: center; margin: 10px 0 0; font-weight: 600; font-size: 14px; cursor: pointer; }
+.checkline input { width: auto; margin: 0; }

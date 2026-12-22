@@ -31,8 +31,11 @@
     <input id="loginWhats" type="tel" inputmode="numeric" autocomplete="username" placeholder="Ex.: 11 99999-9999">
     <label>Sua senha</label>
     <input id="loginPass" type="password" autocomplete="current-password" placeholder="Sua senha">
+    <label class="checkline"><input type="checkbox" id="showLoginPass"> Mostrar senha</label>
     <button class="btn" id="loginBtn">Entrar</button>
     <div class="status" id="loginStatus"></div>
+    <p class="switch"><a id="forgotLink">Esqueci minha senha</a></p>
+    <div class="hint hidden" id="forgotHint">Sem problema. Chama a equipe Grivalle no WhatsApp, no número de sempre, que a gente cria uma senha nova pra você na hora. Sua conta e seus pontos continuam os mesmos.</div>
     <p class="switch">Ainda não tem conta? <a id="goSignup">Criar minha conta</a></p>
   </section>
 
@@ -49,6 +52,9 @@
     <input id="suTiktok" type="text" placeholder="Ex.: @mariaindica">
     <label>Crie uma senha *</label>
     <input id="suPass" type="password" autocomplete="new-password" placeholder="Mínimo de 6 caracteres">
+    <label>Repita sua senha *</label>
+    <input id="suPass2" type="password" autocomplete="new-password" placeholder="A mesma senha de novo">
+    <label class="checkline"><input type="checkbox" id="showSignupPass"> Mostrar senha</label>
     <button class="btn" id="signupBtn">Criar conta</button>
     <div class="status" id="signupStatus"></div>
     <p class="switch">Já tem conta? <a id="goLogin">Entrar</a></p>

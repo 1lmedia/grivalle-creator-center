@@ -14,7 +14,14 @@ var myScore = 0;
 
 function $(id) { return document.getElementById(id); }
 function digits(v) { return (v || '').replace(/\D/g, ''); }
-function waEmail(whats) { return 'wa_' + digits(whats) + '@creators.grivalle.app'; }
+/* Numero canonico: sempre com 55 na frente. Ela pode digitar
+   "11 99999-9999" ou "55 11 99999-9999", a conta e a mesma. */
+function normalizeWa(v) {
+  var d = digits(v);
+  if (d.length === 10 || d.length === 11) return '55' + d;
+  return d;
+}
+function waEmail(whats) { return 'wa_' + normalizeWa(whats) + '@creators.grivalle.app'; }
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -61,11 +68,13 @@ function go(view) {
 ============================================================ */
 async function signUp() {
   var name = $('suName').value.trim();
-  var whats = digits($('suWhats').value);
+  var whats = normalizeWa($('suWhats').value);
   var tiktok = $('suTiktok').value.trim();
   var pass = $('suPass').value;
-  if (whats.length < 10) { setStatus('signupStatus', 'Falta seu WhatsApp com DDD. É ele que identifica você.', true); return; }
+  var pass2 = $('suPass2').value;
+  if (whats.length < 12) { setStatus('signupStatus', 'Falta seu WhatsApp com DDD. É ele que identifica você.', true); return; }
   if (pass.length < 6) { setStatus('signupStatus', 'Sua senha precisa de pelo menos 6 caracteres.', true); return; }
+  if (pass !== pass2) { setStatus('signupStatus', 'As senhas não conferem. Digita a mesma senha nos dois campos.', true); return; }
   var btn = $('signupBtn'); btn.disabled = true;
   setStatus('signupStatus', 'Criando sua conta...');
   var res = await sb.auth.signUp({
@@ -85,9 +94,9 @@ async function signUp() {
 }
 
 async function logIn() {
-  var whats = digits($('loginWhats').value);
+  var whats = normalizeWa($('loginWhats').value);
   var pass = $('loginPass').value;
-  if (whats.length < 10) { setStatus('loginStatus', 'Falta seu WhatsApp com DDD.', true); return; }
+  if (whats.length < 12) { setStatus('loginStatus', 'Falta seu WhatsApp com DDD.', true); return; }
   var btn = $('loginBtn'); btn.disabled = true;
   setStatus('loginStatus', 'Entrando...');
   var res = await sb.auth.signInWithPassword({ email: waEmail(whats), password: pass });
@@ -116,7 +125,7 @@ async function afterLogin() {
     var meta = user.user_metadata || {};
     var ins = await sb.from('creators').insert({
       id: user.id,
-      whatsapp: digits(meta.whatsapp || ''),
+      whatsapp: normalizeWa(meta.whatsapp || ''),
       name: meta.name || null,
       tiktok_handle: meta.tiktok_handle || null
     }).select().single();
@@ -519,6 +528,22 @@ async function saveProfile() {
 function wire() {
   $('loginBtn').addEventListener('click', logIn);
   $('signupBtn').addEventListener('click', signUp);
+  $('forgotLink').addEventListener('click', function () {
+    $('forgotHint').classList.toggle('hidden');
+  });
+  $('showLoginPass').addEventListener('change', function () {
+    $('loginPass').type = this.checked ? 'text' : 'password';
+  });
+  $('showSignupPass').addEventListener('change', function () {
+    var t = this.checked ? 'text' : 'password';
+    $('suPass').type = t; $('suPass2').type = t;
+  });
+  ['loginWhats', 'loginPass'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') logIn(); });
+  });
+  ['suName', 'suWhats', 'suTiktok', 'suPass', 'suPass2'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') signUp(); });
+  });
   $('goSignup').addEventListener('click', function () { show('view-signup'); });
   $('goLogin').addEventListener('click', function () { show('view-login'); });
   $('logoutBtn').addEventListener('click', logOut);
