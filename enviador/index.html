@@ -31,6 +31,10 @@
   <label>Seu nome</label>
   <input id="creatorName" type="text" placeholder="Ex.: Maria Silva">
 
+  <label>Seu WhatsApp (com DDD)</label>
+  <input id="whatsapp" type="tel" placeholder="Ex.: 11 99999-9999">
+  <div class="hint">E pelo seu numero que a gente identifica voce, sempre use o mesmo.</div>
+
   <label>Seu @usuario (TikTok / Instagram)</label>
   <input id="handle" type="text" placeholder="Ex.: @mariaindica">
 
@@ -97,6 +101,8 @@
     var handle = document.getElementById('handle').value.trim();
     if (!file) { setStatus('Escolha o arquivo do video.'); return; }
     if (!name && !handle) { setStatus('Preencha seu nome ou seu @usuario.'); return; }
+    var whatsapp = document.getElementById('whatsapp').value.replace(/\D/g, '');
+    if (whatsapp.length < 10) { setStatus('Preencha seu WhatsApp com DDD.'); return; }
     if (file.size > 45 * 1048576) { setStatus('Video maior que 45 MB. Exporte em qualidade menor.'); return; }
 
     var btn = document.getElementById('sendBtn');
@@ -105,6 +111,7 @@
 
     var meta = {
       creatorCode: CREATOR_CODE,
+      whatsapp: whatsapp,
       creatorName: name,
       handle: handle,
       product: document.getElementById('product').value,
@@ -116,7 +123,7 @@
 
     if (!ENDPOINT) { setStatus('Pagina ainda nao conectada ao servidor de envio. Avise a equipe Grivalle.'); btn.disabled = false; return; }
     try {
-      var uploadId = meta.creatorName + '|' + meta.fileName + '|' + meta.fileSize;
+      var uploadId = meta.whatsapp + '|' + meta.fileName + '|' + meta.fileSize;
       meta.uploadId = uploadId;
       var fd = new FormData();
       fd.append('action', 'start'); fd.append('meta', JSON.stringify(meta));

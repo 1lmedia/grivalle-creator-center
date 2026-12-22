@@ -13,7 +13,7 @@ with exactly two things per submission: the Google Drive video link and the soci
   Videos land in a subfolder per month: YYYY-MM.
 - Log sheet (inside the folder): "uploads_log - Enviador de Criativos"
   https://docs.google.com/spreadsheets/d/1fa330Ajlv0CSNHbPpW8UCuius4IdOhrEJhd10qOdko0
-  Columns: timestamp | creator_code | creator_name | product | platform |
+  Columns: timestamp | whatsapp_id | creator_name | product | platform |
   social_link | drive_file_id | drive_link | file_name | crm_status
   crm_status starts as NEW. After Muse logs a row into the CRM, it flips to LOGGED.
 
@@ -23,9 +23,9 @@ with exactly two things per submission: the Google Drive video link and the soci
   chunks, assembles it, names it CODE_handle_PRODUCT_DATE_file, files it in Drive,
   appends the log line.
 - Index.html: creator page, Portuguese, mobile first. Fields: name, @handle,
-  product (Mag M7 / Creatina Skin), social link (TikTok, Shopee, Instagram, YouTube;
+  WhatsApp number (required, it is the creator ID), product (Mag M7 / Creatina Skin), social link (TikTok, Shopee, Instagram, YouTube;
   blank is allowed for raw collab videos), video file, progress bar.
-  Per-creator link: append ?c=C0123 so the CRM code arrives pre-filled.
+  Identity is the WhatsApp number typed on the form, digits only in the log and in the file name.
 
 ## One-time deploy (owner of the Google account only, about 5 minutes)
 
@@ -42,7 +42,7 @@ Nobody else can do this step, and it is done once.
 ## CRM sync rule (for Muse, lean)
 
 - Read only rows with crm_status = NEW, in the morning summary or on Vitor's ask.
-- Match creator by code first, then by @handle/name in the Grivalle CRM.
+- Match creator by WhatsApp number first (that number IS the creator ID in this funnel, because names and handles vary), then by @handle/name in the Grivalle CRM.
 - Write into the CRM record: drive_link as the content/video file link, social_link
   as the published post link. Nothing else. No video download, no video watching.
 - Flip the row to LOGGED after the CRM write is verified.

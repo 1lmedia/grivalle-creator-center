@@ -79,7 +79,8 @@ function finishUpload(uploadId) {
   });
 
   var safeName = (meta.fileName || 'video.mp4').replace(/[^\w.\-]+/g, '_');
-  var prefix = (meta.creatorCode ? meta.creatorCode + '_' : '') +
+  var wid = (meta.whatsapp || '').replace(/\D/g, '');
+  var prefix = (wid ? wid + '_' : '') +
     (meta.handle ? meta.handle.replace('@', '') + '_' : '') +
     (meta.product || '').replace(/\s+/g, '') + '_';
   var finalName = prefix + Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'yyyy-MM-dd') + '_' + safeName;
@@ -95,7 +96,7 @@ function finishUpload(uploadId) {
   var sheet = SpreadsheetApp.openById(CONFIG.SHEET_ID).getSheetByName(CONFIG.SHEET_TAB);
   sheet.appendRow([
     new Date().toISOString(),
-    meta.creatorCode || '',
+    (meta.whatsapp || '').replace(/\D/g, ''),
     meta.creatorName || '',
     meta.product || '',
     platform,
