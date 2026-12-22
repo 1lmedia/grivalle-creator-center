@@ -755,27 +755,6 @@ function renderFrames() {
   if ($('pfFrameSvg')) $('pfFrameSvg').innerHTML = svg;
   if ($('homeFrame')) $('homeFrame').classList.toggle('lvlMax', lvl >= 16);
   if ($('pfFrame')) $('pfFrame').classList.toggle('lvlMax', lvl >= 16);
-  buildStrip(lvl);
-}
-
-function buildStrip(cur) {
-  var box = $('lvlLadder');
-  if (!box || !me) return;
-  box.innerHTML = '';
-  var initial = (me.name || 'G').trim().charAt(0).toUpperCase() || 'G';
-  var photo = me.avatar_url
-    ? '<img src="' + esc(me.avatar_url) + '" alt="">'
-    : '<span class="evoFallback">' + esc(initial) + '</span>';
-  LEVELS.forEach(function (L, i) {
-    var n = i + 1;
-    var item = document.createElement('div');
-    item.className = 'evoItem' + (n === cur ? ' now' : (n < cur ? ' done' : ' future'));
-    item.innerHTML = '<span class="frameBox frameEvo">' + photo + '<span class="frameOverlay">' + frameSVG(n) + '</span></span>' +
-      '<div class="evoName">' + n + ' · ' + esc(L.n) + '</div>' +
-      '<div class="evoTh">' + money(L.t) + '</div>' +
-      (n === cur ? '<div class="evoHere">Você está aqui</div>' : '');
-    box.appendChild(item);
-  });
 }
 
 async function loadProgress() {
@@ -801,7 +780,7 @@ function renderLevel() {
   var pct = Math.max(0, Math.min(100, Number(p.progress_pct || 0)));
   var nextText = lvl >= 16
     ? 'Você chegou no nível máximo. Força da Natureza.'
-    : 'Faltam ' + money(p.gmv_to_next) + ' para ' + (p.next_level_name || '');
+    : 'Faltam ' + money(p.gmv_to_next) + ' para o próximo nível';
 
   renderFrames();
   [['lvlName', 'lvlGmv', 'lvlBadge', 'lvlBarFill', 'lvlNext'],
