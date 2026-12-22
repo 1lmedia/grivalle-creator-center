@@ -209,20 +209,19 @@
   function buildConsent() {
     var html =
       '<div class="consent">' +
-      '<span class="ct">Autorizacao pra gente postar seus videos com voce</span>' +
+      '<span class="ct">Autorizacao pra gente postar seus videos com voce (opcional)</span>' +
       '<span class="cd">' + CONSENT_TEXT + '</span>' +
-      '<label><input type="checkbox" class="f-consent"> Autorizo a Grivalle a postar meus videos em collab no Instagram. *</label>' +
+      '<label><input type="checkbox" class="f-consent"> Autorizo a Grivalle a postar meus videos em collab no Instagram.</label>' +
       '</div>';
     document.querySelectorAll('.consent-slot').forEach(function (slot) { slot.innerHTML = html; });
   }
 
-  function consentFrom(viewId, statusEl) {
+  function consentFrom(viewId) {
     var box = document.getElementById(viewId).querySelector('.f-consent');
-    if (!box || !box.checked) {
-      setStatus(statusEl, 'Falta so marcar a autorizacao de collab ali em cima. E ela que permite a gente postar seus videos com voce.');
-      return null;
-    }
-    return { consentAt: new Date().toISOString(), consentTextVersion: 'v1' };
+    var checked = !!(box && box.checked);
+    // OPTIONAL (Vitor, 2026-12-22): never blocks a send. Checked = consent logged
+    // with its timestamp; unchecked = she just sends, consent fields stay empty.
+    return { consentAt: checked ? new Date().toISOString() : '', consentTextVersion: checked ? 'v1' : '' };
   }
 
   function identityFrom(viewId) {
@@ -325,8 +324,7 @@
   async function sendLinks() {
     var id = identityFrom('view-links');
     if (!checkIdentity(id, 'statusLinks')) return;
-    var consentL = consentFrom('view-links', 'statusLinks');
-    if (!consentL) return;
+    var consentL = consentFrom('view-links');
     parsedLinks = extractLinks(document.getElementById('bulkLinks').value);
     renderLinkPreview();
     if (!parsedLinks.length) { setStatus('statusLinks', 'Cola pelo menos um link ali em cima.'); return; }
@@ -414,8 +412,7 @@
   async function sendVideos() {
     var id = identityFrom('view-videos');
     if (!checkIdentity(id, 'statusVideos')) return;
-    var consentV = consentFrom('view-videos', 'statusVideos');
-    if (!consentV) return;
+    var consentV = consentFrom('view-videos');
     var nodes = document.querySelectorAll('#videoItems .item');
     var items = [];
     for (var i = 0; i < nodes.length; i++) {

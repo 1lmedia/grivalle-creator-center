@@ -6,14 +6,15 @@ first screen has the two big choice buttons and nothing else, no info fields.
 She clicks a button, and the NEXT step (inside the chosen flow) is where she
 puts her info (name, WhatsApp compulsory, @handle) together with the links
 or the videos. Validation happens when she sends, inside the flow.
-Collab authorization (Vitor, 2026-12-22): an obligatory checkbox in BOTH flows,
-right before the send button. The card shows the authorization text in plain
-creator words (CONSENT_TEXT_V1 in Code.gs, mirrored on the page); unchecked,
-the page blocks the send, and the server blocks it too (requireConsent_ in
-startUpload, createUploadSession and logLinkSubmission). Every log row now
-carries collab_consent_at (column K): the exact moment she accepted, tied to
-her WhatsApp number. That is the evidence the CRM Collab Consent registry
-consumes: date, WhatsApp, and the v1 text saved verbatim.
+Collab authorization (Vitor, 2026-12-22, final call same night: OPTIONAL,
+superseding the obligatory version built an hour earlier): a checkbox card in
+BOTH flows, right before the send button, titled as optional. The card shows
+the authorization text in plain creator words (CONSENT_TEXT_V1 in Code.gs,
+mirrored on the page). It never blocks a send, on the page or on the server.
+When she checks it, the log row carries collab_consent_at (column K): the
+exact moment she accepted, tied to her WhatsApp number, and the v1 text is
+what the CRM Collab Consent registry saves verbatim. Unchecked, the column
+stays empty and the submission goes through normally.
 - "Quero enviar meus videos": a page optimized only for files. Add/remove video
   blocks, each with its own product and file. One log line per video, with its
   Drive link.

@@ -49,7 +49,6 @@ function appendLog_(meta, file) {
 // Links flow: creator sends only post links, no file. One log line per link,
 // drive fields empty; the CRM sync writes the social link onto her record.
 function logLinkSubmission(meta) {
-  requireConsent_(meta);
   if (!meta || !meta.socialLink) throw new Error('Link obrigatorio.');
   if (!meta.whatsapp || String(meta.whatsapp).replace(/\D/g, '').length < 10) {
     throw new Error('WhatsApp obrigatorio: informe seu numero com DDD.');
@@ -63,7 +62,6 @@ function logLinkSubmission(meta) {
 // The video bytes go from the creator's phone straight to Google Drive,
 // never through Apps Script memory, so the 45 MB assembly limit disappears.
 function createUploadSession(meta) {
-  requireConsent_(meta);
   if (!meta || !meta.fileName) throw new Error('Arquivo invalido.');
   if (!meta.whatsapp || String(meta.whatsapp).replace(/\D/g, '').length < 10) {
     throw new Error('WhatsApp obrigatorio: informe seu numero com DDD.');
@@ -106,13 +104,6 @@ function logDirectUpload(uploadId, fileId) {
 // Collab authorization text shown on the page, version v1 (accepted by checkbox).
 var CONSENT_TEXT_V1 = 'Autorizo a Grivalle a postar meus videos no Instagram da marca como publicacao em parceria (collab). A Grivalle escolhe quais videos postar, pode usar meu link da loja na postagem e pode impulsionar a postagem com anuncios. Vale pros proximos videos tambem, e posso cancelar quando quiser.';
 
-function requireConsent_(meta) {
-  // COMPULSORY: no collab authorization checked, no submission of any kind.
-  if (!meta || !meta.consentAt) {
-    throw new Error('Autorizacao de collab obrigatoria: marque a autorizacao para enviar.');
-  }
-}
-
 function doGet(e) {
   var t = HtmlService.createTemplateFromFile('Index');
   t.creatorCode = (e && e.parameter && e.parameter.c) ? String(e.parameter.c) : '';
@@ -139,7 +130,6 @@ function monthFolder_() {
 }
 
 function startUpload(meta) {
-  requireConsent_(meta);
   if (!meta || !meta.fileName) throw new Error('Arquivo invalido.');
   // COMPULSORY: WhatsApp is the creator ID. No number, no submission.
   if (!meta.whatsapp || String(meta.whatsapp).replace(/\D/g, '').length < 10) {
