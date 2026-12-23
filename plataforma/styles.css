@@ -157,3 +157,17 @@ nav.tabbar button.on { color: #35d07f; }
 .flameWrap.off { background: rgba(160, 170, 160, .1); color: #4a554a; }
 .frzDot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #7cc4ff; margin: 0 2px; vertical-align: middle; }
 .frzDot.used { background: #333a33; }
+.planRow { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, .05); }
+.planRow:first-child { border-top: none; }
+.planCheck { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #3a443a; background: none; color: #0a0c0a; font-weight: 900; font-size: 14px; flex: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.planCheck.done { background: #35d07f; border-color: #35d07f; }
+.planLabel { font-weight: 700; }
+.planLabel.done { text-decoration: line-through; opacity: .55; }
+.planSub { font-size: 13px; opacity: .75; margin-top: 1px; }
+.ideaTitle { font-size: 19px; font-weight: 800; margin-top: 10px; }
+.ideaHook { background: rgba(53, 208, 127, .08); border: 1px solid rgba(53, 208, 127, .25); border-radius: 12px; padding: 10px 12px; margin-top: 10px; font-weight: 700; }
+.ideaScript { white-space: pre-line; margin-top: 10px; opacity: .92; }
+.linkBtn { background: none; border: none; color: #7cc4ff; font-size: 13.5px; font-weight: 700; cursor: pointer; padding: 4px 0; }
+.perfRow { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, .05); font-size: 14px; }
+.perfRow:first-child { border-top: none; }
+.perfRow .grow { flex: 1; opacity: .85; }

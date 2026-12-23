@@ -169,6 +169,7 @@ async function loadHome() {
   renderAvatars();
   loadProgress();
   loadStreak();
+  loadDailyLoop();
   var first = (me.name || 'criadora').split(' ')[0];
   $('homeHello').textContent = 'Oi, ' + first + '!';
 
@@ -820,6 +821,206 @@ async function loadStreak() {
   if ($('streakMsg')) $('streakMsg').textContent = msgs[s.status] || msgs.NONE;
   var f = Number(s.freezes_left == null ? 4 : s.freezes_left);
   if ($('streakFreezes')) $('streakFreezes').innerHTML = '<span class="frzDot"></span> ' + f + (f === 1 ? ' congelamento disponível' : ' congelamentos disponíveis') + ' · você ganha +4 a cada 30 dias e eles acumulam';
+}
+
+/* ============================================================
+   Loop diario: plano de hoje + ideia do dia + desempenho
+   O dia aqui e o mesmo da ofensiva (fecha as 02:00).
+============================================================ */
+function streakDayStr() {
+  var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  var o = {};
+  parts.forEach(function (p) { o[p.type] = p.value; });
+  var d = new Date(Date.UTC(+o.year, +o.month - 1, +o.day));
+  if (+o.hour < 2) d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+function streakDayOf(isoTs) {
+  var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(isoTs));
+  var o = {};
+  parts.forEach(function (p) { o[p.type] = p.value; });
+  var d = new Date(Date.UTC(+o.year, +o.month - 1, +o.day));
+  if (+o.hour < 2) d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+function dayNumber() {
+  return Math.floor(Date.parse(streakDayStr() + 'T00:00:00Z') / 86400000);
+}
+
+var ideasAll = [], ideaOffset = 0, ideaSaves = {}, planDoneSet = {};
+
+function currentIdea() {
+  if (!ideasAll.length) return null;
+  var idx = ((dayNumber() + ideaOffset) % ideasAll.length + ideasAll.length) % ideasAll.length;
+  return ideasAll[idx];
+}
+
+async function loadIdea() {
+  if (!me) return;
+  var res = await sb.from('content_ideas').select('*').order('sort', { ascending: true }).order('created_at', { ascending: true });
+  ideasAll = res.data || [];
+  var sv = await sb.from('idea_saves').select('*').eq('creator_id', me.id);
+  ideaSaves = {};
+  (sv.data || []).forEach(function (s) { ideaSaves[s.idea_id] = s; });
+  renderIdea();
+}
+
+function renderIdea() {
+  var idea = currentIdea();
+  if (!idea) {
+    if ($('ideaTitle')) $('ideaTitle').textContent = 'Nenhuma ideia nova hoje. Aproveita para repetir a que mais vendeu.';
+    if ($('ideaHook')) $('ideaHook').style.display = 'none';
+    return;
+  }
+  var save = ideaSaves[idea.id];
+  var state = save ? save.state : null;
+  $('ideaProduct').textContent = idea.product === 'MAGM7' ? 'Magnésio 7 em 1' : 'Creatina Skin 7 em 1';
+  $('ideaTitle').textContent = idea.title;
+  $('ideaAngle').textContent = idea.angle;
+  $('ideaHook').style.display = '';
+  $('ideaHook').textContent = 'Hook: "' + idea.hook + '"';
+  $('ideaScript').textContent = idea.script;
+  $('ideaCta').textContent = 'Fechamento: ' + idea.cta;
+  if (idea.example_url) { $('ideaExample').href = idea.example_url; $('ideaExample').classList.remove('hidden'); }
+  else $('ideaExample').classList.add('hidden');
+  $('btnIdeaSave').textContent = state === 'SAVED' || state === 'MAKING' || state === 'DONE' ? 'Salva ✓' : 'Salvar ideia';
+  $('btnIdeaMake').textContent = state === 'MAKING' ? 'Fazendo essa ✓ (desmarcar)' : (state === 'DONE' ? 'Você já fez essa ✓' : 'Vou fazer essa');
+  $('ideaState').textContent = state === 'MAKING' ? 'Poste o link hoje e ela conta no seu plano.' :
+    state === 'DONE' ? 'Ideia feita. Boa.' :
+    state === 'SAVED' ? 'Você salvou essa ideia.' : '';
+  $('btnIdeaSave').onclick = function () { toggleIdeaSave(idea, state); };
+  $('btnIdeaMake').onclick = function () { toggleIdeaMake(idea, state); };
+  $('btnIdeaNext').onclick = function () { ideaOffset++; renderIdea(); };
+}
+
+async function setIdeaState(idea, state) {
+  if (!state) {
+    await sb.from('idea_saves').delete().eq('creator_id', me.id).eq('idea_id', idea.id);
+    delete ideaSaves[idea.id];
+  } else {
+    var row = { creator_id: me.id, idea_id: idea.id, state: state, updated_at: new Date().toISOString() };
+    var res = await sb.from('idea_saves').upsert(row, { onConflict: 'creator_id,idea_id' }).select().single();
+    if (res.data) ideaSaves[idea.id] = res.data;
+  }
+  renderIdea();
+  loadPlan();
+}
+
+async function toggleIdeaSave(idea, state) {
+  if (state === 'SAVED') await setIdeaState(idea, null);
+  else if (!state) await setIdeaState(idea, 'SAVED');
+}
+
+async function toggleIdeaMake(idea, state) {
+  if (state === 'DONE') return;
+  if (state === 'MAKING') { await setIdeaState(idea, 'SAVED'); await setDaily('IDEA_HOOK', false); }
+  else { await setIdeaState(idea, 'MAKING'); await setDaily('IDEA_HOOK', true); }
+}
+
+async function setDaily(key, done) {
+  var today = streakDayStr();
+  if (done) {
+    await sb.from('daily_actions').upsert({ creator_id: me.id, action_date: today, action_key: key }, { onConflict: 'creator_id,action_date,action_key' });
+    planDoneSet[key] = true;
+  } else {
+    await sb.from('daily_actions').delete().eq('creator_id', me.id).eq('action_date', today).eq('action_key', key);
+    delete planDoneSet[key];
+  }
+}
+
+async function loadPlan() {
+  if (!me) return;
+  var today = streakDayStr();
+  var res = await sb.from('daily_actions').select('action_key').eq('creator_id', me.id).eq('action_date', today);
+  planDoneSet = {};
+  (res.data || []).forEach(function (r) { planDoneSet[r.action_key] = true; });
+
+  var cnt = await sb.from('submissions').select('id', { count: 'exact', head: true }).eq('creator_id', me.id);
+  var subCount = cnt.count || 0;
+
+  var ideaTouchedToday = Object.keys(ideaSaves).some(function (id) {
+    var s = ideaSaves[id];
+    return (s.state === 'MAKING' || s.state === 'DONE') && streakDayOf(s.updated_at) === today;
+  });
+  if (ideaTouchedToday) planDoneSet['IDEA_HOOK'] = true;
+
+  // Se ela postou hoje com uma ideia em andamento, a ideia vira DONE.
+  if (planDoneSet['POST_TODAY']) {
+    var making = Object.keys(ideaSaves).map(function (id) { return ideaSaves[id]; }).filter(function (s) { return s.state === 'MAKING'; })[0];
+    if (making) {
+      var idea = ideasAll.filter(function (i) { return i.id === making.idea_id; })[0];
+      if (idea) { await setIdeaState(idea, 'DONE'); return; }
+    }
+  }
+
+  var beginner = subCount < 5;
+  var items = [
+    { key: 'POST_TODAY', label: 'Postar 1 vídeo ou link', sub: 'Vale pelo Enviar, conta na sua ofensiva', auto: true, nav: 'view-enviar' },
+    { key: 'IDEA_HOOK', label: 'Usar a ideia de conteúdo de hoje', sub: 'Ela está logo aqui embaixo, pronta para gravar', auto: false, nav: 'idea' },
+    beginner
+      ? { key: 'TRAINING', label: 'Assistir 1 aula na Central', sub: 'Aulas curtas, na aba Cursos', auto: true, nav: 'view-cursos' }
+      : { key: 'COMMENTS', label: 'Responder os comentários do seu último vídeo', sub: 'Quem responde, vende mais', auto: false, nav: null }
+  ];
+  var doneCount = items.filter(function (i) { return planDoneSet[i.key]; }).length;
+  if ($('planCount')) $('planCount').textContent = doneCount + ' de ' + items.length;
+  var box = $('planList');
+  if (!box) return;
+  box.innerHTML = '';
+  items.forEach(function (item) {
+    var done = !!planDoneSet[item.key];
+    var row = document.createElement('div');
+    row.className = 'planRow';
+    row.innerHTML = '<button class="planCheck' + (done ? ' done' : '') + '" aria-label="marcar"></button>' +
+      '<div class="grow"><div class="planLabel' + (done ? ' done' : '') + '"></div><div class="planSub"></div></div>';
+    row.querySelector('.planCheck').textContent = done ? '✓' : '';
+    row.querySelector('.planLabel').textContent = item.label;
+    row.querySelector('.planSub').textContent = item.sub;
+    (function (it, dn) {
+      row.querySelector('.planCheck').onclick = function () {
+        if (it.auto) { if (!dn && it.nav) go(it.nav); return; }
+        setDaily(it.key, !dn).then(loadPlan);
+      };
+      row.querySelector('.grow').onclick = function () {
+        if (it.nav === 'idea') { var el = $('ideaCard'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        else if (it.nav) go(it.nav);
+      };
+    })(item, done);
+    box.appendChild(row);
+  });
+}
+
+async function loadPerf() {
+  if (!me) return;
+  var res = await sb.from('sales_daily').select('sale_date, platform, gmv, units, commission')
+    .eq('creator_id', me.id).order('sale_date', { ascending: false }).limit(30);
+  var rows = res.data || [];
+  var prefix = streakDayStr().slice(0, 7);
+  var commission = rows.filter(function (r) { return String(r.sale_date).slice(0, 7) === prefix; })
+    .reduce(function (acc, r) { return acc + Number(r.commission || 0); }, 0);
+  if ($('perfCommission')) $('perfCommission').textContent = money(commission);
+  var box = $('perfRecent');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!rows.length) {
+    box.innerHTML = '<p class="hint">Suas vendas aparecem aqui assim que forem importadas.</p>';
+    return;
+  }
+  rows.slice(0, 5).forEach(function (r) {
+    var d = String(r.sale_date).split('-');
+    var row = document.createElement('div');
+    row.className = 'perfRow';
+    row.innerHTML = '<span></span><span class="grow"></span><b></b>';
+    row.children[0].textContent = d[2] + '/' + d[1];
+    row.children[1].textContent = (r.platform === 'TIKTOK' ? 'TikTok' : 'Shopee') + ' · ' + Number(r.units || 0) + ' un';
+    row.children[2].textContent = money(r.gmv);
+    box.appendChild(row);
+  });
+}
+
+async function loadDailyLoop() {
+  await loadIdea();
+  await loadPlan();
+  loadPerf();
 }
 
 /* ============================================================
