@@ -48,8 +48,10 @@ function show(view) {
     var el = $(id);
     if (el) el.classList.toggle('on', id === view);
   });
+  var tabName = view.replace('view-', '');
+  if (tabName === 'amostra') tabName = 'campanhas';
   document.querySelectorAll('nav.tabbar button').forEach(function (b) {
-    b.classList.toggle('on', b.getAttribute('data-nav') === view.replace('view-', ''));
+    b.classList.toggle('on', b.getAttribute('data-nav') === tabName);
   });
   window.scrollTo(0, 0);
 }
@@ -57,9 +59,10 @@ function show(view) {
 function go(view) {
   show(view);
   if (view === 'view-home') loadHome();
+  if (view === 'view-enviar') { loadMyVideos(); loadGmvPick(); }
   if (view === 'view-amostra') loadSamples();
   if (view === 'view-cursos') loadCourses();
-  if (view === 'view-campanhas') loadCatalog();
+  if (view === 'view-campanhas') { loadCatalog(); loadShopeeGuide(); loadCollab(); renderSampleStates(); }
   if (view === 'view-dados') fillProfile();
 }
 
@@ -151,6 +154,14 @@ function showPending() {
   // NOVO ve a tela padrao. PAUSADO e PERDIDO veem a linha extra
   // pedindo para falar com a equipe no WhatsApp.
   $('pendingExtra').classList.toggle('hidden', me.status === 'NOVO');
+  var bits = [];
+  if (me.sold_online != null) bits.push(me.sold_online ? 'Você já vendeu online.' : 'Você ainda não vendeu online, e tudo bem.');
+  var gmvL = { NUNCA: 'ainda não vendeu', ATE_1K: 'até R$ 1 mil', DE_1K_A_10K: 'R$ 1 mil a R$ 10 mil', DE_10K_A_50K: 'R$ 10 mil a R$ 50 mil', MAIS_50K: 'mais de R$ 50 mil' };
+  if (me.gmv_range && gmvL[me.gmv_range]) bits.push('Suas vendas até hoje: ' + gmvL[me.gmv_range] + '.');
+  var stL = { ROSTO: 'mostrando o rosto', IA: 'com inteligência artificial', OS_DOIS: 'dos dois jeitos' };
+  if (me.content_style && stL[me.content_style]) bits.push('Você grava ' + stL[me.content_style] + '.');
+  var el = $('pendingSummary');
+  if (el) el.textContent = bits.length ? bits.join(' ') : 'Suas respostas estão com a equipe.';
   show('view-pending');
 }
 
@@ -212,6 +223,10 @@ async function loadHome() {
       }
     }
   }
+  loadVaultCard();
+  loadPendency();
+  loadNotices();
+  loadHomeSample();
   $('missionText').textContent = mission.text;
   var mb = $('missionBtn');
   mb.textContent = mission.btn;
@@ -271,17 +286,39 @@ async function sendLinks() {
   if (!parsedLinks.length) { setStatus('statusLinks', 'Cola pelo menos um link ali em cima.', true); return; }
   var product = $('bulkProduct').value;
   var consentAt = $('consentLinks').checked ? new Date().toISOString() : null;
+  var singleCode = parsedLinks.length === 1 ? ($('bulkAdCode').value.trim() || null) : null;
+  if ($('bulkAdCode').value.trim() && parsedLinks.length > 1) {
+    setStatus('statusLinks', 'Você colou vários links. O código de cada vídeo você coloca depois, em Meus vídeos aqui embaixo.');
+  }
   var rows = parsedLinks.map(function (u) {
     return {
       creator_id: me.id, kind: 'LINK', product: product,
-      post_url: u, platform: platformOf(u), collab_consent_at: consentAt
+      post_url: u, platform: platformOf(u), collab_consent_at: consentAt,
+      ad_code: singleCode, collab_text_version: consentAt ? 'V1' : null
     };
   });
   var btn = $('sendLinksBtn'); btn.disabled = true;
   setStatus('statusLinks', 'Enviando seus links...');
   var res = await sb.from('submissions').insert(rows);
+  if (res.error && /ad_code|collab_text_version/.test(res.error.message || '')) {
+    rows.forEach(function (r) { delete r.ad_code; delete r.collab_text_version; });
+    res = await sb.from('submissions').insert(rows);
+  }
+  if (res.error && (res.error.code === '23505' || /duplicate|unique/.test(res.error.message || ''))) {
+    // Lote com link repetido: envia um por um e pula os que ja estavam.
+    var sentCount = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var one = await sb.from('submissions').insert(rows[i]);
+      if (!one.error) sentCount++;
+    }
+    res = { error: sentCount ? null : res.error };
+    if (sentCount && sentCount < rows.length) setStatus('statusLinks', 'Alguns links já tinham sido enviados antes. Os novos entraram.');
+  }
   btn.disabled = false;
   if (res.error) { setStatus('statusLinks', 'Algo deu errado no envio. Tenta de novo.', true); return; }
+  logAppEvent('links_submitted', { count: parsedLinks.length, with_code: singleCode ? 1 : 0 });
+  if ($('bulkAdCode')) $('bulkAdCode').value = '';
+  loadMyVideos();
   setStatus('statusLinks', '');
   var ul = $('sentLinksList'); ul.innerHTML = '';
   parsedLinks.forEach(function (l) { var li = document.createElement('li'); li.textContent = l; ul.appendChild(li); });
@@ -294,10 +331,15 @@ async function sendVideo() {
   if (!driveUrl) { setStatus('statusVideo', 'Cola o link do Drive do seu vídeo, ou envia o arquivo pela Central de Envios.', true); return; }
   var consentAt = $('consentVideo').checked ? new Date().toISOString() : null;
   var btn = $('sendVideoBtn'); btn.disabled = true;
-  var res = await sb.from('submissions').insert({
+  var vrow = {
     creator_id: me.id, kind: 'VIDEO', product: $('videoProduct').value,
-    drive_url: driveUrl, collab_consent_at: consentAt
-  });
+    drive_url: driveUrl, collab_consent_at: consentAt, collab_text_version: consentAt ? 'V1' : null
+  };
+  var res = await sb.from('submissions').insert(vrow);
+  if (res.error && /collab_text_version/.test(res.error.message || '')) {
+    delete vrow.collab_text_version;
+    res = await sb.from('submissions').insert(vrow);
+  }
   btn.disabled = false;
   if (res.error) { setStatus('statusVideo', 'Algo deu errado. Tenta de novo.', true); return; }
   setStatus('statusVideo', '');
@@ -332,7 +374,7 @@ function fillSampleForm() {
 async function requestSample() {
   var btn = $('sampleBtn'); btn.disabled = true;
   setStatus('sampleStatus', 'Enviando seu pedido...');
-  var res = await sb.rpc('request_sample', {
+  var args = {
     p_product: $('smProduct').value,
     p_kind: $('smKind').value,
     p_recipient_name: $('smName').value.trim() || null,
@@ -342,8 +384,15 @@ async function requestSample() {
     p_complement: $('smComplement').value.trim() || null,
     p_district: $('smDistrict').value.trim() || null,
     p_city: $('smCity').value.trim() || null,
-    p_state: $('smState').value.trim() || null
-  });
+    p_state: $('smState').value.trim() || null,
+    p_ai_physical_confirmed: $('smAiConfirm') ? $('smAiConfirm').checked : false
+  };
+  var res = await sb.rpc('request_sample', args);
+  if (res.error && /p_ai_physical_confirmed|function .* does not exist|schema cache/i.test(res.error.message || '')) {
+    delete args.p_ai_physical_confirmed;
+    res = await sb.rpc('request_sample', args);
+  }
+  if (!res.error) logAppEvent('sample_requested', { product: args.p_product, kind: args.p_kind });
   btn.disabled = false;
   if (res.error) {
     // A funcao do banco devolve a regra em portugues na mensagem.
@@ -354,9 +403,25 @@ async function requestSample() {
   loadSamples();
 }
 
+var TRACK_STEPS = ['PENDING', 'APPROVED', 'SHIPPED', 'DELIVERED'];
+var TRACK_LABELS = { PENDING: 'Pedida', APPROVED: 'Aprovada', SHIPPED: 'Enviada', DELIVERED: 'Entregue' };
+function trackerHTML(status) {
+  if (status === 'REJECTED') return '<p class="hint">Este pedido não foi aprovado. Fala com a equipe se tiver dúvida.</p>';
+  var idx = TRACK_STEPS.indexOf(status);
+  var h = '<div class="tracker">';
+  TRACK_STEPS.forEach(function (st, i) {
+    h += '<div class="step' + (i <= idx ? ' done' : '') + '"><span class="dot">' + (i <= idx ? '✓' : (i + 1)) + '</span><span class="lb">' + TRACK_LABELS[st] + '</span></div>';
+  });
+  return h + '</div>';
+}
+
 async function loadSamples() {
   if (!me) return;
   fillSampleForm();
+  if ($('smAiWrap')) $('smAiWrap').classList.toggle('hidden', !(me.content_style === 'IA' || me.content_style === 'OS_DOIS'));
+  if ($('bulkProduct') && me.product_focus) $('bulkProduct').value = me.product_focus;
+  if ($('videoProduct') && me.product_focus) $('videoProduct').value = me.product_focus;
+  if ($('smProduct') && me.product_focus) $('smProduct').value = me.product_focus;
   var res = await sb.from('sample_requests').select('*')
     .eq('creator_id', me.id).order('created_at', { ascending: false });
   var box = $('sampleList');
@@ -365,17 +430,66 @@ async function loadSamples() {
     box.innerHTML = '<div class="card"><p>Você ainda não pediu nenhuma amostra.</p></div>';
     return;
   }
+  window._mySamples = res.data;
+  renderSampleEligibility(res.data);
   res.data.forEach(function (r) {
     var st = SAMPLE_STATUS[r.status] || [r.status, 'gray'];
     var card = document.createElement('div');
     card.className = 'card';
-    var track = r.tracking_code ? '<p>Código de rastreio: <span class="mono">' + esc(r.tracking_code) + '</span></p>' : '';
+    var track = r.tracking_code ? '<p>Código de rastreio: <span class="mono">' + esc(r.tracking_code) + '</span> <button class="copyBtn" data-copy="' + esc(r.tracking_code) + '">Copiar</button></p>' : '';
     var kind = r.kind === 'COLLAB' ? 'Collab do Instagram' : 'Amostra de vendas';
     card.innerHTML =
       '<div class="row"><div class="grow"><h3>' + esc(PRODUCT_NAME[r.product] || r.product) + '</h3>' +
       '<p>' + esc(kind) + ' · pedido em ' + dateBR(r.created_at) + '</p></div>' +
-      '<span class="badge ' + st[1] + '">' + esc(st[0]) + '</span></div>' + track;
+      '<span class="badge ' + st[1] + '">' + esc(st[0]) + '</span></div>' + trackerHTML(r.status) + track;
     box.appendChild(card);
+  });
+  box.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () { copyText(b.getAttribute('data-copy'), b); });
+  });
+}
+
+async function renderSampleEligibility(samples) {
+  var box = $('sampleEligibility');
+  if (!box) return;
+  var sales = samples.filter(function (r) { return r.kind === 'SALES_TOOL' && r.status !== 'REJECTED'; });
+  var unitsRes = await sb.from('sales_daily').select('units').eq('creator_id', me.id);
+  var units = (unitsRes.data || []).reduce(function (a, r) { return a + Number(r.units || 0); }, 0);
+  window._myUnits = units;
+  var products = {};
+  sales.forEach(function (r) { products[r.product] = true; });
+  var used = Object.keys(products).length;
+  var formIds = ['smProduct', 'smKind', 'smName', 'smCep', 'smStreet', 'smNumber', 'smCity', 'smState'];
+  if (!sales.length) {
+    box.innerHTML = '<div class="card"><h3>Você pode pedir sua amostra</h3><p>Confira seu endereço aqui embaixo e confirma. É rapidinho.</p></div>';
+    return;
+  }
+  var open = sales.filter(function (r) { return r.status !== 'DELIVERED'; })[0] || sales[0];
+  if (used >= 1 && units < 10) {
+    var other = open.product === 'MAGM7' ? 'Creatina Skin' : 'MAG M7';
+    box.innerHTML = '<div class="card"><h3>Sua amostra já está a caminho</h3><p>Você acompanha ela aqui embaixo. A amostra do outro produto (' + other + ') libera depois de 10 vendas.</p>' +
+      '<div class="progress"><div style="width:' + Math.min(100, units * 10) + '%"></div></div><p class="hint">' + units + ' de 10 vendas</p></div>';
+  } else if (used >= 2) {
+    box.innerHTML = '<div class="card"><h3>Suas amostras já foram pedidas</h3><p>Acompanhe os pedidos aqui embaixo.</p></div>';
+  } else {
+    box.innerHTML = '<div class="card"><h3>Você já vendeu ' + units + ' produtos</h3><p>Já pode pedir a amostra do segundo produto, se quiser.</p></div>';
+  }
+}
+
+async function renderSampleStates() {
+  // Estados por produto aparecem nos cards de Produtos.
+  document.querySelectorAll('[data-sample-state]').forEach(function (el) {
+    var prod = el.getAttribute('data-sample-state');
+    var samples = window._mySamples || [];
+    var mine = samples.filter(function (r) { return r.product === prod && r.kind === 'SALES_TOOL' && r.status !== 'REJECTED'; })[0];
+    if (mine) {
+      var st = SAMPLE_STATUS[mine.status] || [mine.status, 'gray'];
+      el.textContent = 'Sua amostra: ' + st[0].toLowerCase() + (mine.tracking_code ? ' · rastreio ' + mine.tracking_code : '');
+    } else if (window._myUnits != null && window._myUnits < 10 && (window._mySamples || []).some(function (r) { return r.kind === 'SALES_TOOL' && r.status !== 'REJECTED'; })) {
+      el.textContent = 'Libera depois de 10 vendas do primeiro produto (' + (window._myUnits || 0) + ' de 10)';
+    } else {
+      el.textContent = 'Você pode pedir sua amostra deste produto';
+    }
   });
 }
 
@@ -434,6 +548,9 @@ async function loadCourses() {
    Campanhas e produtos
 ============================================================ */
 async function loadCatalog() {
+  if (!window._mySamples) { var sr = await sb.from('sample_requests').select('*').eq('creator_id', me.id).order('created_at', { ascending: false }); window._mySamples = sr.data || []; }
+  var ur = await sb.from('sales_daily').select('units').eq('creator_id', me.id);
+  window._myUnits = (ur.data || []).reduce(function (a, r) { return a + Number(r.units || 0); }, 0);
   var campRes = await sb.from('campaigns').select('*, products(name)').eq('active', true)
     .order('created_at', { ascending: false });
   var cbox = $('campaignList');
@@ -462,10 +579,14 @@ async function loadCatalog() {
     if (p.commission_tiktok_percent) comm.push('TikTok Shop: ' + Number(p.commission_tiktok_percent) + '%');
     if (p.commission_shopee_percent) comm.push('Shopee: ' + Number(p.commission_shopee_percent) + '%');
     var link = p.official_page ? '<p><a href="' + esc(p.official_page) + '" target="_blank" rel="noopener" style="color:#35d07f;font-weight:700;">Página oficial do produto</a></p>' : '';
+    var myLink = linkVal(me.affiliate_links || {}, p.code, 'tiktok') || linkVal(me.affiliate_links || {}, p.code, 'shopee');
     card.innerHTML = '<h3>' + esc(p.name) + '</h3>' +
       (p.description ? '<p>' + esc(p.description) + '</p>' : '') +
       (p.usage ? '<p>Como usar: ' + esc(p.usage) + '</p>' : '') +
-      (comm.length ? '<p>' + esc(comm.join(' · ')) + '</p>' : '') + link;
+      (comm.length ? '<p>' + esc(comm.join(' · ')) + '</p>' : '') + link +
+      '<p>' + (myLink ? 'Seu link de afiliada deste produto está salvo. É só usar ele.' : 'Você ainda não salvou seu link de afiliada deste produto. Salva em Meus dados, uma vez só.') + '</p>' +
+      '<p data-sample-state="' + esc(p.code) + '"></p>' +
+      '<button class="btn ghost small" data-goto-sample="' + esc(p.code) + '">Ver minha amostra</button>';
     pbox.appendChild(card);
   });
 }
@@ -496,6 +617,7 @@ function fillProfile() {
   $('pfDistrict').value = me.ship_district || '';
   $('pfCity').value = me.ship_city || '';
   $('pfState').value = me.ship_state || '';
+  renderVaultBadges();
   var links = me.affiliate_links || {};
   $('lkMagTiktok').value = linkVal(links, 'MAGM7', 'tiktok');
   $('lkMagShopee').value = linkVal(links, 'MAGM7', 'shopee');
@@ -1068,6 +1190,16 @@ function wire() {
   $('sendVideoBtn').addEventListener('click', sendVideo);
   $('openEnviadorBtn').addEventListener('click', function () { window.open(ENVIADOR_URL, '_blank'); });
   $('sampleBtn').addEventListener('click', requestSample);
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest ? e.target.closest('[data-goto-sample]') : null;
+    if (g) { if ($('smProduct')) $('smProduct').value = g.getAttribute('data-goto-sample'); go('view-amostra'); }
+  });
+  if ($('pendencyBtn')) $('pendencyBtn').addEventListener('click', function () { if (window._pendencyView) go(window._pendencyView); });
+  if ($('vaultBtn')) $('vaultBtn').addEventListener('click', function () { go('view-dados'); });
+  if ($('collabEntryBtn')) $('collabEntryBtn').addEventListener('click', function () { go('view-campanhas'); setTimeout(function () { var c = $('collabCard'); if (c) c.scrollIntoView({ behavior: 'smooth' }); }, 350); });
+  if ($('homeSampleBtn')) $('homeSampleBtn').addEventListener('click', function () { go('view-enviar'); });
+  if ($('pfCep')) $('pfCep').addEventListener('blur', function () { cepAutofill(this.value, { street: 'pfStreet', district: 'pfDistrict', city: 'pfCity', state: 'pfState' }); });
+  if ($('smCep')) $('smCep').addEventListener('blur', function () { cepAutofill(this.value, { street: 'smStreet', district: 'smDistrict', city: 'smCity', state: 'smState' }); });
   $('profileBtn').addEventListener('click', saveProfile);
   $('avatarFile').addEventListener('change', function () {
     if (this.files && this.files[0]) uploadAvatar(this.files[0]);
@@ -1098,3 +1230,307 @@ async function boot() {
 }
 
 document.addEventListener('DOMContentLoaded', boot);
+
+/* ============================================================
+   Modulo WhatsApp Actions: cofre de dados, pendencias, avisos,
+   Meus videos, codigo GMV, collab e link da Shopee.
+   Tudo gracioso: se a migration nova ainda nao rodou, a tela
+   antiga continua funcionando e o recurso novo fica oculto.
+============================================================ */
+function copyText(t, btn) {
+  function done() { if (btn) { var o = btn.textContent; btn.textContent = 'Copiado'; setTimeout(function () { btn.textContent = o; }, 1500); } }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, done);
+  else done();
+}
+async function logAppEvent(key, payload) {
+  try { await sb.from('app_events').insert({ creator_id: me.id, event_key: key, payload: payload || {} }); } catch (e) { /* metricas nunca quebram a tela */ }
+}
+async function cepAutofill(cep, ids) {
+  var d = digits(cep);
+  if (d.length !== 8) return;
+  try {
+    var r = await fetch('https://viacep.com.br/ws/' + d + '/json/');
+    var j = await r.json();
+    if (j.erro) return;
+    if (j.logradouro && !$(ids.street).value) $(ids.street).value = j.logradouro;
+    if (j.bairro && !$(ids.district).value) $(ids.district).value = j.bairro;
+    if (j.localidade) $(ids.city).value = j.localidade;
+    if (j.uf) $(ids.state).value = j.uf;
+  } catch (e) { /* sem internet: ela digita na mao */ }
+}
+
+function vaultItems() {
+  var links = me.affiliate_links || {};
+  return [
+    { ok: !!me.avatar_url, label: 'sua foto', benefit: 'para seu perfil aparecer nas collabs' },
+    { ok: !!(me.name && me.tiktok_handle), label: 'nome e TikTok', benefit: 'para a gente te reconhecer' },
+    { ok: !!me.instagram_handle, label: 'seu Instagram', benefit: 'para o collab sair no seu perfil' },
+    { ok: !!(me.ship_cep && me.ship_street && me.ship_city && me.ship_state), label: 'endereço de entrega', benefit: 'para sua amostra chegar' },
+    { ok: !!(linkVal(links, 'MAGM7', 'tiktok') || linkVal(links, 'MAGM7', 'shopee') || linkVal(links, 'CREATINA', 'tiktok') || linkVal(links, 'CREATINA', 'shopee')), label: 'seu link de afiliada', benefit: 'para suas vendas contarem para você' }
+  ];
+}
+function vaultPct() {
+  var items = vaultItems();
+  var done = items.filter(function (i) { return i.ok; }).length;
+  return Math.round((done / items.length) * 100);
+}
+function loadVaultCard() {
+  if (!$('vaultPct')) return;
+  var pct = vaultPct();
+  $('vaultPct').textContent = pct + '%';
+  var fg = $('vaultRingFg');
+  if (fg) fg.style.strokeDashoffset = String(119.4 * (1 - pct / 100));
+  var missing = vaultItems().filter(function (i) { return !i.ok; })[0];
+  $('vaultText').textContent = missing
+    ? 'Falta ' + missing.label + ', ' + missing.benefit + '. Preenche uma vez só.'
+    : 'Tudo salvo. A gente nunca pede esses dados de novo.';
+  $('vaultBtn').textContent = missing ? 'Completar meus dados' : 'Ver meus dados';
+}
+function renderVaultBadges() {
+  var items = vaultItems();
+  function setBadge(id, ok) { var b = $(id); if (!b) return; b.textContent = ok ? 'Salvo' : 'Falta'; b.className = 'badge ' + (ok ? '' : 'gray'); }
+  setBadge('secProfile', items[1].ok && items[0].ok);
+  setBadge('secAddress', items[3].ok);
+  setBadge('secLinks', items[4].ok);
+}
+
+var mySubmissions = [];
+async function loadMyVideos() {
+  var box = $('myVideosList');
+  if (!box || !me) return;
+  var res = await sb.from('submissions').select('*').eq('creator_id', me.id).order('created_at', { ascending: false }).limit(60);
+  mySubmissions = res.data || [];
+  box.innerHTML = '';
+  if (!mySubmissions.length) { box.innerHTML = '<div class="card"><p>Você ainda não enviou nenhum vídeo. Postou hoje? Cola o link aqui em cima.</p></div>'; return; }
+  mySubmissions.forEach(function (r) { box.appendChild(videoRowEl(r)); });
+}
+function videoRowEl(r) {
+  var div = document.createElement('div');
+  div.className = 'videoRow';
+  var url = r.post_url || r.drive_url || '';
+  var codePart;
+  if (r.ad_code) {
+    codePart = '<p class="hint" style="margin-top:6px;">Código de autorização: <b>' + esc(r.ad_code) + '</b> · recebido ✓</p>';
+  } else if (r.kind === 'LINK') {
+    codePart = '<div class="codeIn"><input type="text" placeholder="Cola o código de autorização deste vídeo"><button type="button">Salvar código</button></div><div class="status"></div>';
+  } else {
+    codePart = '<p class="hint" style="margin-top:6px;">Vídeo de arquivo, sem código.</p>';
+  }
+  div.innerHTML = '<div class="row"><div class="grow"><b>' + esc(PRODUCT_NAME[r.product] || r.product) + '</b> <span class="hint">' + esc(r.platform || '') + ' · ' + dateBR(r.created_at) + ' · recebido ✓</span></div>' +
+    (r.ad_code ? '<span class="badge">Com código</span>' : (r.kind === 'LINK' ? '<span class="badge gold">Falta o código</span>' : '')) + '</div>' +
+    '<div class="url">' + esc(url) + '</div>' + codePart;
+  var btn = div.querySelector('.codeIn button');
+  if (btn) {
+    btn.addEventListener('click', async function () {
+      var input = div.querySelector('.codeIn input');
+      var st = div.querySelector('.status');
+      var ok = await attachCode(r.id, input.value, st);
+      if (ok) { r.ad_code = input.value.trim(); var fresh = videoRowEl(r); div.replaceWith(fresh); loadPendency(); loadGmvPick(); }
+    });
+  }
+  return div;
+}
+async function attachCode(submissionId, code, statusEl) {
+  code = (code || '').trim();
+  if (code.length < 4) { if (statusEl) { statusEl.textContent = 'Cola o código completo, por favor.'; statusEl.classList.add('err'); } return false; }
+  var res = await sb.rpc('attach_ad_code', { p_submission_id: submissionId, p_code: code, p_validity_days: null });
+  if (res.error) {
+    // Fallback enquanto a migration nova nao roda: update direto.
+    var up = await sb.from('submissions').update({ ad_code: code }).eq('id', submissionId);
+    if (up.error) { if (statusEl) { statusEl.textContent = 'Não salvou agora. Tenta de novo em um minutinho.'; statusEl.classList.add('err'); } return false; }
+  }
+  logAppEvent('ad_code_attached', { submission_id: submissionId });
+  return true;
+}
+async function loadGmvPick() {
+  var box = $('gmvPickList');
+  if (!box || !me) return;
+  if (!mySubmissions.length) {
+    var res = await sb.from('submissions').select('*').eq('creator_id', me.id).order('created_at', { ascending: false }).limit(60);
+    mySubmissions = res.data || [];
+  }
+  var missing = mySubmissions.filter(function (r) { return r.kind === 'LINK' && !r.ad_code; });
+  box.innerHTML = '';
+  if (!missing.length) { box.innerHTML = '<p class="hint">Todos os seus vídeos já têm código. Tudo certo por aqui.</p>'; return; }
+  missing.slice(0, 10).forEach(function (r) { box.appendChild(videoRowEl(r)); });
+}
+async function loadPendency() {
+  var card = $('pendencyCard');
+  if (!card || !me) return;
+  var res = await sb.from('submissions').select('id, created_at').eq('creator_id', me.id).eq('kind', 'LINK').is('ad_code', null).order('created_at', { ascending: false }).limit(1);
+  var missingCode = res.data && !res.error ? res.data[0] : null;
+  // Se a coluna ad_code ainda nao existe, res.error vem e a pendencia some.
+  if (missingCode) {
+    $('pendencyText').textContent = 'Um vídeo seu está sem o código de autorização. Com o código, ele pode entrar nas campanhas e vender mais. Leva 1 minutinho.';
+    window._pendencyView = 'view-enviar';
+    card.classList.remove('hidden');
+    return;
+  }
+  var missing = vaultItems().filter(function (i) { return !i.ok; })[0];
+  if (missing && vaultPct() < 100) {
+    $('pendencyText').textContent = 'Falta ' + missing.label + ', ' + missing.benefit + '. Você preenche uma vez só.';
+    window._pendencyView = 'view-dados';
+    card.classList.remove('hidden');
+    return;
+  }
+  card.classList.add('hidden');
+}
+async function loadNotices() {
+  var box = $('noticeList');
+  if (!box || !me) return;
+  var res = await sb.from('notices').select('*').eq('creator_id', me.id).is('read_at', null).order('created_at', { ascending: false }).limit(3);
+  box.innerHTML = '';
+  if (res.error || !res.data) return;
+  res.data.forEach(function (n) {
+    var d = document.createElement('div');
+    d.className = 'notice';
+    d.innerHTML = '<h3></h3><p></p>';
+    d.querySelector('h3').textContent = n.title;
+    d.querySelector('p').textContent = n.body || '';
+    var b = document.createElement('button');
+    b.className = 'btn small'; b.textContent = 'Entendi';
+    b.addEventListener('click', async function () {
+      await sb.from('notices').update({ read_at: new Date().toISOString() }).eq('id', n.id);
+      d.remove();
+    });
+    d.appendChild(b);
+    box.appendChild(d);
+  });
+}
+async function loadHomeSample() {
+  var card = $('homeSampleCard');
+  if (!card || !me) return;
+  var res = await sb.from('sample_requests').select('*').eq('creator_id', me.id).neq('status', 'REJECTED').order('created_at', { ascending: false }).limit(1);
+  var r = res.data && res.data[0];
+  if (!r) { card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+  var st = SAMPLE_STATUS[r.status] || [r.status, 'gray'];
+  $('homeSampleBadge').textContent = st[0];
+  $('homeSampleTracker').innerHTML = trackerHTML(r.status);
+  var hint = '';
+  if (r.status === 'PENDING') hint = 'Seu pedido está com a equipe. Assim que aprovar, aparece aqui.';
+  else if (r.status === 'APPROVED') hint = 'Aprovada. A gente está preparando o envio.';
+  else if (r.status === 'SHIPPED') hint = 'A caminho. O prazo varia com a sua região, pode levar alguns dias.' + (r.tracking_code ? ' Rastreio: ' + r.tracking_code : '');
+  else if (r.status === 'DELIVERED') hint = 'Chegou! Grava seu primeiro vídeo com o produto na mão.';
+  $('homeSampleHint').textContent = hint;
+  $('homeSampleBtn').classList.toggle('hidden', r.status !== 'DELIVERED');
+}
+
+/* Collab */
+var CONSENT_VERSION = 'V1';
+var myCollab = null;
+async function loadCollab() {
+  var box = $('collabCard');
+  if (!box || !me) return;
+  var res = await sb.from('collab_consents').select('*').eq('creator_id', me.id).maybeSingle();
+  if (res.error) { box.innerHTML = ''; return; }
+  myCollab = res.data;
+  logAppEvent('collab_card_view', {});
+  if (!myCollab) {
+    box.innerHTML = '<div class="card"><h3>Collab no Instagram da Grivalle</h3>' +
+      '<p>· Seu vídeo postado no Instagram da marca</p><p>· O post entra no seu perfil também, como collab</p>' +
+      '<p>· Você recebe uma amostra da collab por isso</p><p>· Seus vídeos de collab podem entrar em campanhas futuras. É uma possibilidade, não uma promessa.</p>' +
+      '<div class="consent"><span class="ct">Sua autorização</span><span class="cd">' + esc(CONSENT_TEXT) + '</span>' +
+      '<button class="btn" id="collabYesBtn">Autorizo</button></div>' +
+      '<p class="hint">Precisa de ajuda? Copia esta mensagem e manda para a equipe no WhatsApp: "Quero ajuda com a collab da plataforma."</p></div>';
+    $('collabYesBtn').addEventListener('click', collabConsent);
+    return;
+  }
+  var cl = myCollab.checklist || {};
+  function item(ok, label) { return '<div class="checkItem"><span class="okMark">' + (ok ? '✓' : '○') + '</span><span>' + label + '</span></div>'; }
+  box.innerHTML = '<div class="card"><h3>Sua collab está ativa</h3>' +
+    '<p>Você autorizou em ' + dateBR(myCollab.created_at) + '. Falta só conferir isto aqui:</p>' +
+    item(!!me.instagram_handle, 'Seu Instagram: ' + (me.instagram_handle ? esc(me.instagram_handle) : 'falta salvar em Meus dados')) +
+    item(!!(linkVal(me.affiliate_links || {}, 'MAGM7', 'shopee') || linkVal(me.affiliate_links || {}, 'CREATINA', 'shopee')), 'Seu link da Shopee salvo') +
+    item(!!myCollab.sample_product, 'Sua amostra da collab: ' + (myCollab.sample_product ? esc(PRODUCT_NAME[myCollab.sample_product]) : 'a escolher')) +
+    item(!!(me.ship_cep && me.ship_street), 'Endereço de entrega conferido') +
+    '<label>Escolha sua amostra da collab</label><select id="collabSampleProduct"><option value="">Escolher...</option><option value="MAGM7">MAG M7</option><option value="CREATINA">Creatina Skin</option></select>' +
+    '<button class="btn small" id="collabSampleBtn">Pedir amostra da collab</button><div class="status" id="collabSampleStatus"></div>' +
+    '<p class="hint">A amostra da collab é separada e não conta no limite da sua amostra de vendas.</p></div>';
+  if (myCollab.sample_product) $('collabSampleProduct').value = myCollab.sample_product;
+  $('collabSampleBtn').addEventListener('click', collabSample);
+}
+async function collabConsent() {
+  var res = await sb.from('collab_consents').insert({
+    creator_id: me.id, consent_text: CONSENT_TEXT, text_version: CONSENT_VERSION,
+    whatsapp: me.whatsapp, instagram_handle: me.instagram_handle || null
+  }).select().single();
+  if (res.error) { alert('Não salvou agora. Tenta de novo.'); return; }
+  myCollab = res.data;
+  logAppEvent('collab_consent', { version: CONSENT_VERSION });
+  loadCollab();
+}
+async function collabSample() {
+  var prod = $('collabSampleProduct').value;
+  if (!prod) { setStatus('collabSampleStatus', 'Escolhe qual produto você quer receber.', true); return; }
+  await sb.from('collab_consents').update({ sample_product: prod, checklist: Object.assign({}, myCollab.checklist || {}, { sample_chosen: true }) }).eq('creator_id', me.id);
+  var args = {
+    p_product: prod, p_kind: 'COLLAB',
+    p_recipient_name: me.ship_name || me.name || null, p_cep: me.ship_cep || null,
+    p_street: me.ship_street || null, p_number: me.ship_number || null,
+    p_complement: me.ship_complement || null, p_district: me.ship_district || null,
+    p_city: me.ship_city || null, p_state: me.ship_state || null,
+    p_ai_physical_confirmed: true
+  };
+  var res = await sb.rpc('request_sample', args);
+  if (res.error && /p_ai_physical_confirmed/.test(res.error.message || '')) { delete args.p_ai_physical_confirmed; res = await sb.rpc('request_sample', args); }
+  if (res.error) { setStatus('collabSampleStatus', res.error.message || 'Não deu agora.', true); return; }
+  setStatus('collabSampleStatus', 'Pronto! Sua amostra da collab foi pedida. Acompanha em Produtos, na sua amostra.');
+  logAppEvent('collab_sample_requested', { product: prod });
+  loadCollab();
+}
+
+/* Shopee: fluxo guiado de 3 passos, salvo uma vez por produto */
+var SHOPEE_PRODUCT_URL = {
+  MAGM7: 'https://shopee.com.br/product/1790794967/58274965430',
+  CREATINA: 'https://grivalle.com.br/novacreatina-pink'
+};
+function validShopeeLink(u) {
+  return /^https?:\/\/[^\s]*shopee\.[^\s]+$/i.test((u || '').trim()) && (u || '').length > 24;
+}
+async function loadShopeeGuide() {
+  var box = $('shopeeGuide');
+  if (!box || !me) return;
+  box.innerHTML = '';
+  ['MAGM7', 'CREATINA'].forEach(function (prod) {
+    var saved = linkVal(me.affiliate_links || {}, prod, 'shopee');
+    var card = document.createElement('div');
+    card.className = 'card';
+    if (saved) {
+      card.innerHTML = '<h3>' + esc(PRODUCT_NAME[prod]) + '</h3><p>Seu link de divulgação da Shopee está salvo. É só usar ele sempre.</p><p class="mono">' + esc(saved) + '</p>';
+      box.appendChild(card);
+      return;
+    }
+    card.innerHTML = '<h3>' + esc(PRODUCT_NAME[prod]) + '</h3>' +
+      '<div class="guideStep"><span class="n">1</span><div class="grow"><p>Abra a página do produto na Shopee e toque em compartilhar.</p><button class="copyBtn" data-url="' + esc(SHOPEE_PRODUCT_URL[prod]) + '">Copiar link do produto</button></div></div>' +
+      '<div class="guideStep"><span class="n">2</span><div class="grow"><p>No app da Shopee, gere o seu <b>link de divulgação</b> desse produto, com a sua conta de afiliada.</p></div></div>' +
+      '<div class="guideStep"><span class="n">3</span><div class="grow"><p>Cola seu link aqui. A gente salva uma vez só e nunca pede de novo.</p></div></div>' +
+      '<input type="url" placeholder="https://shopee.com.br/..." data-shopee-input="' + prod + '">' +
+      '<div class="status" data-shopee-status="' + prod + '"></div>' +
+      '<button class="btn small" data-shopee-save="' + prod + '">Salvar meu link</button>';
+    box.appendChild(card);
+  });
+  box.querySelectorAll('[data-url]').forEach(function (b) { b.addEventListener('click', function () { copyText(b.getAttribute('data-url'), b); }); });
+  box.querySelectorAll('[data-shopee-save]').forEach(function (b) {
+    b.addEventListener('click', async function () {
+      var prod = b.getAttribute('data-shopee-save');
+      var input = box.querySelector('[data-shopee-input="' + prod + '"]');
+      var st = box.querySelector('[data-shopee-status="' + prod + '"]');
+      var u = input.value.trim();
+      if (!validShopeeLink(u)) {
+        st.textContent = 'Esse link não parece o seu link de divulgação da Shopee. Gera ele no app da Shopee, na página do produto, e cola aqui de novo.';
+        st.classList.add('err');
+        logAppEvent('shopee_link_invalid', { product: prod });
+        return;
+      }
+      var links = JSON.parse(JSON.stringify(me.affiliate_links || {}));
+      links[prod] = links[prod] || {};
+      links[prod].shopee = u;
+      var res = await sb.from('creators').update({ affiliate_links: links }).eq('id', me.id).select().single();
+      if (res.error) { st.textContent = 'Não salvou. Tenta de novo.'; st.classList.add('err'); return; }
+      me = res.data;
+      logAppEvent('shopee_link_saved', { product: prod });
+      loadShopeeGuide();
+    });
+  });
+}

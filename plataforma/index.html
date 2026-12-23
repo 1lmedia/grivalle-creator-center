@@ -125,6 +125,15 @@
       <p id="pendingExtra" class="hidden">Para saber mais sobre sua conta, fala com a equipe Grivalle no WhatsApp.</p>
       <p>Precisa de ajuda? O suporte continua no WhatsApp, com a equipe de sempre.</p>
     </div>
+    <div class="card" id="pendingSummaryCard">
+      <h3>O que você já contou pra gente</h3>
+      <p id="pendingSummary">Carregando...</p>
+    </div>
+    <div class="card">
+      <h3>Enquanto isso, espia a primeira aula</h3>
+      <p><b>Bem-vinda à plataforma.</b> Aqui você pede sua amostra, envia seus vídeos, acompanha suas vendas e ganha pontos. Tudo sem precisar mandar mensagem para cada passo.</p>
+      <p>Quando sua conta ativar, sua primeira ação já aparece na tela inicial. É só tocar e fazer.</p>
+    </div>
     <button class="btn ghost" id="pendingLogoutBtn">Sair da conta</button>
   </section>
 
@@ -163,6 +172,33 @@
           </div>
         </div>
         <p class="hint" id="streakFreezes" style="margin-top:10px;">Congelamentos: 4 disponíveis</p>
+      </div>
+      <div id="noticeList"></div>
+      <div class="card hidden" id="pendencyCard" style="border-color:rgba(232,182,76,.55);">
+        <div class="row"><div class="grow"><h3 style="margin:0;">Falta uma coisinha</h3></div><span class="badge gold">Resolver</span></div>
+        <p id="pendencyText"></p>
+        <button class="btn gold small" id="pendencyBtn">Resolver agora</button>
+      </div>
+      <div class="card hidden" id="homeSampleCard">
+        <div class="row"><div class="grow"><h3 style="margin:0;">Sua amostra</h3></div><span class="badge blue" id="homeSampleBadge"></span></div>
+        <div id="homeSampleTracker"></div>
+        <p class="hint" id="homeSampleHint"></p>
+        <button class="btn small hidden" id="homeSampleBtn">Gravar meu primeiro vídeo</button>
+      </div>
+      <div class="card">
+        <div class="row">
+          <span class="ringWrap"><svg viewBox="0 0 44 44" class="ringSvg"><circle cx="22" cy="22" r="19" class="ringBg"/><circle cx="22" cy="22" r="19" class="ringFg" id="vaultRingFg"/></svg><span class="ringPct" id="vaultPct">0%</span></span>
+          <div class="grow">
+            <div class="lvlName" style="font-size:17px;">Seus dados salvos</div>
+            <p id="vaultText" style="margin-top:2px;">Preencha uma vez só. A gente usa em tudo e nunca pede de novo.</p>
+          </div>
+        </div>
+        <button class="btn ghost small" id="vaultBtn">Completar meus dados</button>
+      </div>
+      <div class="card" id="collabEntryCard">
+        <h3>Collab no Instagram da Grivalle</h3>
+        <p>Seu vídeo no Instagram da marca, como collab no seu perfil também. E você recebe uma amostra da collab por isso.</p>
+        <button class="btn small" id="collabEntryBtn">Quero participar</button>
       </div>
       <div class="card">
         <div class="row"><div class="grow"><h3 style="margin:0;">Plano de hoje</h3></div><span class="badge" id="planCount">0 de 3</span></div>
@@ -234,9 +270,18 @@
           <span class="cd">Autorizo a Grivalle a publicar estes vídeos em collab comigo no Instagram da marca.</span>
           <label><input type="checkbox" id="consentLinks"> Autorizo a Grivalle a publicar estes vídeos em collab comigo no Instagram da marca.</label>
         </div>
+        <label>Código de autorização do vídeo <span class="hint" style="display:inline;">(GMV, opcional)</span></label>
+        <input id="bulkAdCode" type="text" placeholder="Se você enviou 1 link só, cola o código dele aqui">
+        <div class="hint">Enviou vários links? Sem problema. Depois você coloca o código de cada vídeo em Meus vídeos, um por um, sem pressa.</div>
         <button class="btn blue" id="sendLinksBtn">Enviar meus links</button>
         <div class="status" id="statusLinks"></div>
         <div class="ok" id="okLinks"><strong>Pronto! Recebemos seus links.</strong><ul id="sentLinksList"></ul></div>
+      </div>
+
+      <div class="card" id="gmvCard">
+        <h3>Enviar código de autorização (GMV)</h3>
+        <p>Escolha o vídeo e cola o código dele. O código entra naquele vídeo exato.</p>
+        <div id="gmvPickList"><p class="hint">Carregando seus vídeos...</p></div>
       </div>
 
       <div id="panelVideos" class="hidden">
@@ -262,12 +307,16 @@
         <div class="status" id="statusVideo"></div>
         <div class="ok" id="okVideo"><strong>Pronto! Vídeo registrado.</strong></div>
       </div>
+      <h2 style="margin-top:26px;">Meus vídeos</h2>
+      <p class="sub">Tudo que você já enviou, com o código de cada vídeo. Recebido é recebido: está aqui, chegou pra gente.</p>
+      <div id="myVideosList"></div>
     </section>
 
     <!-- AMOSTRA -->
     <section class="view" id="view-amostra">
       <h1>Minha amostra</h1>
       <p class="sub">Peça seu produto e acompanhe o pedido por aqui. Sem precisar chamar no WhatsApp.</p>
+      <div id="sampleEligibility"></div>
       <label>Produto</label>
       <select id="smProduct">
         <option value="MAGM7">MAG M7</option>
@@ -295,7 +344,12 @@
       <input id="smCity" type="text" autocomplete="address-level2">
       <label>Estado (UF)</label>
       <input id="smState" type="text" maxlength="2" placeholder="Ex.: SP">
-      <button class="btn gold" id="sampleBtn">Pedir minha amostra</button>
+      <div class="consent hidden" id="smAiWrap">
+        <span class="ct">Uma confirmação rápida</span>
+        <label><input type="checkbox" id="smAiConfirm"> Vou usar o produto de verdade para gravar meus vídeos.</label>
+      </div>
+      <p class="hint">Seu endereço salvo em Meus dados é o que vale aqui. Mudou algo? Edita lá uma vez só.</p>
+      <button class="btn gold" id="sampleBtn">Confirmar meu pedido</button>
       <div class="status" id="sampleStatus"></div>
       <h2 style="margin-top:26px;">Meus pedidos</h2>
       <div id="sampleList"></div>
@@ -310,8 +364,11 @@
 
     <!-- CAMPANHAS E PRODUTOS -->
     <section class="view" id="view-campanhas">
-      <h1>Campanhas e produtos</h1>
-      <p class="sub">O que está valendo agora e os produtos que você divulga.</p>
+      <h1>Produtos</h1>
+      <p class="sub">Seus produtos, sua amostra e seus links de afiliada. Tudo salvo uma vez só.</p>
+      <div id="collabCard"></div>
+      <h2 style="margin-top:20px;">Seu link de divulgação da Shopee</h2>
+      <div id="shopeeGuide"></div>
       <h2 style="margin-top:20px;">Campanhas ativas</h2>
       <div id="campaignList"></div>
       <h2 style="margin-top:26px;">Produtos</h2>
@@ -340,6 +397,7 @@
         <div class="progress"><div id="pfLvlBarFill" style="width:0%;"></div></div>
         <p class="hint" id="pfLvlNext" style="margin-top:8px;">Faltam R$ 10.000 para o próximo nível</p>
       </div>
+      <span class="badge gray" id="secProfile">Falta</span>
       <label>Seu nome</label>
       <input id="pfName" type="text" autocomplete="name">
       <label>Seu WhatsApp</label>
@@ -350,7 +408,7 @@
       <label>Seu @ no Instagram</label>
       <input id="pfInstagram" type="text">
       <div class="hint" id="pfFocusText"></div>
-      <h2 style="margin-top:26px;">Endereço de entrega</h2>
+      <h2 style="margin-top:26px;">Endereço de entrega <span class="badge gray" id="secAddress">Falta</span></h2>
       <label>Nome de quem recebe</label>
       <input id="pfShipName" type="text">
       <label>CEP</label>
@@ -367,7 +425,7 @@
       <input id="pfCity" type="text">
       <label>Estado (UF)</label>
       <input id="pfState" type="text" maxlength="2">
-      <h2 style="margin-top:26px;">Meus links de afiliada</h2>
+      <h2 style="margin-top:26px;">Meus links de afiliada <span class="badge gray" id="secLinks">Falta</span></h2>
       <p class="sub">Salve uma vez e nunca mais a gente te pede.</p>
       <label>Link MAG M7 · TikTok Shop</label>
       <input id="lkMagTiktok" type="url" placeholder="https://...">
@@ -386,9 +444,8 @@
       <div class="in">
         <button data-nav="home" class="on"><span class="ic">⌂</span>Início</button>
         <button data-nav="enviar"><span class="ic">↑</span>Enviar</button>
-        <button data-nav="amostra"><span class="ic">✚</span>Amostra</button>
-        <button data-nav="cursos"><span class="ic">▶</span>Cursos</button>
-        <button data-nav="campanhas"><span class="ic">★</span>Campanhas</button>
+        <button data-nav="campanhas"><span class="ic">★</span>Produtos</button>
+        <button data-nav="cursos"><span class="ic">▶</span>Aprender</button>
         <button data-nav="dados"><span class="ic">●</span>Meus dados</button>
       </div>
     </nav>
