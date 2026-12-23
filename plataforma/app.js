@@ -22,6 +22,35 @@ function normalizeWa(v) {
   return d;
 }
 function waEmail(whats) { return 'wa_' + normalizeWa(whats) + '@creators.grivalle.app'; }
+/* Identificadores da conta (modelo travado):
+   WhatsApp = principal e obrigatorio. E-mail = opcional, para
+   recuperar a senha e tambem entrar. Username = identidade
+   interna da Grivalle, obrigatorio no cadastro novo. */
+function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v || '').trim()); }
+function cleanUsername(v) { return (v || '').trim().toLowerCase().replace(/^@+/, ''); }
+function validUsername(v) { return /^[a-z0-9][a-z0-9._]{2,19}$/.test(cleanUsername(v)); }
+function detectIdentifier(v) {
+  var raw = (v || '').trim();
+  if (!raw) return { type: 'empty' };
+  if (raw.indexOf('@') > -1 && validEmail(raw)) return { type: 'email', value: raw.toLowerCase() };
+  var d = digits(raw);
+  if (d.length >= 10 && d.length <= 15 && /^[\d\s()+-]+$/.test(raw)) return { type: 'whatsapp', value: normalizeWa(raw) };
+  return { type: 'username', value: cleanUsername(raw) };
+}
+function suggestUsername(name) {
+  var parts = (name || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  var base = parts.length > 1 ? parts[0] + '.' + parts[parts.length - 1] : (parts[0] || 'criadora');
+  if (base.length < 3) base = base + '.grivalle';
+  return base.slice(0, 20);
+}
+function segmentFor(gmv30d, lastPostIso, todayIso) {
+  if (Number(gmv30d || 0) > 1000) return 'SELLER';
+  if (lastPostIso) {
+    var days = (new Date(todayIso) - new Date(lastPostIso)) / 86400000;
+    if (days <= 14) return 'POSTER';
+  }
+  return 'DORMANT';
+}
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -43,7 +72,8 @@ function setStatus(id, text, isErr) {
 }
 
 function show(view) {
-  ['view-setup', 'view-login', 'view-signup', 'view-onboarding', 'view-pending', 'view-home', 'view-enviar',
+  ['view-setup', 'view-login', 'view-signup', 'view-primeiro', 'view-confirmar', 'view-boasvindas', 'view-username',
+   'view-onboarding', 'view-pending', 'view-home', 'view-enviar',
    'view-amostra', 'view-cursos', 'view-campanhas', 'view-dados'].forEach(function (id) {
     var el = $(id);
     if (el) el.classList.toggle('on', id === view);
@@ -73,9 +103,21 @@ async function signUp() {
   var name = $('suName').value.trim();
   var whats = normalizeWa($('suWhats').value);
   var tiktok = $('suTiktok').value.trim();
+  var username = $('suUsername') ? cleanUsername($('suUsername').value) : '';
+  var email = $('suEmail') ? $('suEmail').value.trim().toLowerCase() : '';
   var pass = $('suPass').value;
   var pass2 = $('suPass2').value;
   if (whats.length < 12) { setStatus('signupStatus', 'Falta seu WhatsApp com DDD. É ele que identifica você.', true); return; }
+  if ($('suUsername')) {
+    if (!validUsername(username)) { setStatus('signupStatus', 'Escolhe seu @ na Grivalle: de 3 a 20 caracteres, letras minúsculas, números, ponto e underline, sem espaços.', true); return; }
+    var ua = await usernameAvailable(username, null);
+    if (ua === false) { setStatus('signupStatus', 'Esse @ já está em uso. Escolhe outro, por favor.', true); return; }
+  }
+  if (email) {
+    if (!validEmail(email)) { setStatus('signupStatus', 'Esse e-mail não parece certo. Confere e tenta de novo.', true); return; }
+    var ea = await emailAvailable(email, null);
+    if (ea === false) { setStatus('signupStatus', 'Esse e-mail já está em outra conta. Usa outro e-mail ou entra com ele.', true); return; }
+  }
   if (pass.length < 6) { setStatus('signupStatus', 'Sua senha precisa de pelo menos 6 caracteres.', true); return; }
   if (pass !== pass2) { setStatus('signupStatus', 'As senhas não conferem. Digita a mesma senha nos dois campos.', true); return; }
   var btn = $('signupBtn'); btn.disabled = true;
@@ -83,30 +125,80 @@ async function signUp() {
   var res = await sb.auth.signUp({
     email: waEmail(whats),
     password: pass,
-    options: { data: { whatsapp: whats, name: name, tiktok_handle: tiktok } }
+    options: { data: { whatsapp: whats, name: name, tiktok_handle: tiktok, username: username, contact_email: email } }
   });
   btn.disabled = false;
   if (res.error) { setStatus('signupStatus', friendlyAuthError(res.error), true); return; }
   if (!res.data.session) {
     setStatus('signupStatus', 'Conta criada. Agora toque em Entrar e use seu WhatsApp e sua senha.');
     show('view-login');
-    $('loginWhats').value = whats;
+    if ($('loginId')) $('loginId').value = whats;
     return;
   }
   await afterLogin();
 }
 
+/* Disponibilidade de @ e e-mail. Se a migration do piloto ainda
+   nao rodou, a funcao nao existe e a checagem nao bloqueia:
+   o banco barra duplicado de verdade no indice unico. */
+async function usernameAvailable(u, excludeId) {
+  try {
+    var r = await sb.rpc('username_available', { p_username: cleanUsername(u), p_exclude: excludeId || null });
+    if (r.error) return null;
+    return r.data === true;
+  } catch (e) { return null; }
+}
+async function emailAvailable(e, excludeId) {
+  try {
+    var r = await sb.rpc('email_available', { p_email: (e || '').trim().toLowerCase(), p_exclude: excludeId || null });
+    if (r.error) return null;
+    return r.data === true;
+  } catch (e) { return null; }
+}
+
 async function logIn() {
-  var whats = normalizeWa($('loginWhats').value);
+  var idf = detectIdentifier($('loginId').value);
   var pass = $('loginPass').value;
-  if (whats.length < 12) { setStatus('loginStatus', 'Falta seu WhatsApp com DDD.', true); return; }
+  if (idf.type === 'empty') { setStatus('loginStatus', 'Falta seu WhatsApp, seu @ ou seu e-mail.', true); return; }
   var btn = $('loginBtn'); btn.disabled = true;
   setStatus('loginStatus', 'Entrando...');
-  var res = await sb.auth.signInWithPassword({ email: waEmail(whats), password: pass });
+  var authEmail = null;
+  if (idf.type === 'whatsapp') {
+    authEmail = waEmail(idf.value);
+  } else {
+    // Username ou e-mail: resolve para a conta pela busca travada.
+    try {
+      var lk = await sb.rpc('login_lookup', { p_identifier: idf.value });
+      if (!lk.error && lk.data && lk.data.auth_email) authEmail = lk.data.auth_email;
+    } catch (e) { /* cai no erro generico abaixo */ }
+  }
+  var res = authEmail
+    ? await sb.auth.signInWithPassword({ email: authEmail, password: pass })
+    : { error: { message: 'not found' } };
   btn.disabled = false;
-  if (res.error) { setStatus('loginStatus', 'WhatsApp ou senha não conferem. Confere e tenta de novo.', true); return; }
+  if (res.error) { setStatus('loginStatus', 'Seus dados ou sua senha não conferem. Confere e tenta de novo.', true); return; }
   setStatus('loginStatus', '');
   await afterLogin();
+}
+
+async function requestRecovery() {
+  var idf = detectIdentifier($('recId').value || $('loginId').value);
+  if (idf.type === 'empty') { setStatus('recStatus', 'Escreve seu WhatsApp, seu @ ou seu e-mail aqui em cima.', true); return; }
+  var btn = $('recBtn'); btn.disabled = true;
+  setStatus('recStatus', 'Anotando seu pedido...');
+  try {
+    var r = await sb.rpc('request_password_recovery', { p_identifier: ($('recId').value || $('loginId').value).trim() });
+    btn.disabled = false;
+    if (r.error) throw r.error;
+    if (r.data && r.data.has_email) {
+      setStatus('recStatus', 'Pedido anotado. As instruções para criar uma senha nova vão para o seu e-mail.');
+    } else {
+      setStatus('recStatus', 'Você ainda não tem e-mail salvo aqui. Chama a equipe Grivalle no WhatsApp, no número de sempre, que a gente cria uma senha nova pra você na hora.', true);
+    }
+  } catch (e) {
+    btn.disabled = false;
+    setStatus('recStatus', 'Não deu para anotar agora. Chama a equipe Grivalle no WhatsApp, no número de sempre, que a gente resolve na hora.', true);
+  }
 }
 
 function friendlyAuthError(e) {
@@ -144,6 +236,14 @@ async function afterLogin() {
     showPending();
     return;
   }
+  $('appShell').classList.add('hidden');
+  // Criadora importada do piloto: primeiro confirma os dados,
+  // depois ve o boas-vindas do segmento dela. Uma vez so.
+  if (me.needs_confirmation) { showConfirm(); return; }
+  if (me.onboarding_segment && !me.onboarding_done) { showBoasvindas(); return; }
+  // Quem ja estava ativa e ainda nao escolheu o @ interno,
+  // escolhe agora, num cartao so, sem travar o resto.
+  if (!me.username && !window._usernamePromptSeen) { showUsernamePrompt(); return; }
   $('appShell').classList.remove('hidden');
   go('view-home');
 }
@@ -372,6 +472,11 @@ function fillSampleForm() {
 }
 
 async function requestSample() {
+  if (me && me.needs_confirmation) {
+    setStatus('sampleStatus', 'Antes de pedir sua amostra, confirma seus dados na tela inicial, por favor. Leva 1 minutinho.', true);
+    showConfirm();
+    return;
+  }
   var btn = $('sampleBtn'); btn.disabled = true;
   setStatus('sampleStatus', 'Enviando seu pedido...');
   var args = {
@@ -417,6 +522,9 @@ function trackerHTML(status) {
 
 async function loadSamples() {
   if (!me) return;
+  if (me.needs_confirmation) {
+    setStatus('sampleStatus', 'Antes de pedir sua amostra, confirma seus dados na tela inicial, por favor. Leva 1 minutinho.', true);
+  }
   fillSampleForm();
   if ($('smAiWrap')) $('smAiWrap').classList.toggle('hidden', !(me.content_style === 'IA' || me.content_style === 'OS_DOIS'));
   if ($('bulkProduct') && me.product_focus) $('bulkProduct').value = me.product_focus;
@@ -606,6 +714,8 @@ function fillProfile() {
   $('pfWhats').value = me.whatsapp || '';
   $('pfTiktok').value = me.tiktok_handle || '';
   $('pfInstagram').value = me.instagram_handle || '';
+  if ($('pfUsername')) $('pfUsername').value = me.username || '';
+  if ($('pfEmail')) $('pfEmail').value = me.contact_email || '';
   $('pfFocusText').textContent = me.product_focus
     ? 'Seu produto principal hoje: ' + (PRODUCT_NAME[me.product_focus] || me.product_focus) + '. Quem define é a equipe Grivalle.'
     : 'Seu produto principal ainda vai ser definido com a equipe Grivalle.';
@@ -630,10 +740,26 @@ async function saveProfile() {
     MAGM7: { tiktok: $('lkMagTiktok').value.trim(), shopee: $('lkMagShopee').value.trim() },
     CREATINA: { tiktok: $('lkCreaTiktok').value.trim(), shopee: $('lkCreaShopee').value.trim() }
   };
+  var newUsername = $('pfUsername') ? cleanUsername($('pfUsername').value) : (me.username || '');
+  var newEmail = $('pfEmail') ? $('pfEmail').value.trim().toLowerCase() : (me.contact_email || '');
+  if (newUsername && newUsername !== (me.username || '')) {
+    if (!validUsername(newUsername)) { setStatus('pfUserStatus', 'Seu @ precisa de 3 a 20 caracteres: letras minúsculas, números, ponto e underline, sem espaços.', true); return; }
+    var ua = await usernameAvailable(newUsername, me.id);
+    if (ua === false) { setStatus('pfUserStatus', 'Esse @ já está em uso. Escolhe outro, por favor.', true); return; }
+  }
+  setStatus('pfUserStatus', '');
+  if (newEmail && newEmail !== (me.contact_email || '')) {
+    if (!validEmail(newEmail)) { setStatus('pfEmailStatus', 'Esse e-mail não parece certo. Confere e tenta de novo.', true); return; }
+    var ea = await emailAvailable(newEmail, me.id);
+    if (ea === false) { setStatus('pfEmailStatus', 'Esse e-mail já está em outra conta. Usa outro e-mail.', true); return; }
+  }
+  setStatus('pfEmailStatus', '');
   var patch = {
     name: $('pfName').value.trim() || null,
     tiktok_handle: $('pfTiktok').value.trim() || null,
     instagram_handle: $('pfInstagram').value.trim() || null,
+    username: newUsername || null,
+    contact_email: newEmail || null,
     ship_name: $('pfShipName').value.trim() || null,
     ship_cep: $('pfCep').value.trim() || null,
     ship_street: $('pfStreet').value.trim() || null,
@@ -647,7 +773,12 @@ async function saveProfile() {
   var btn = $('profileBtn'); btn.disabled = true;
   var res = await sb.from('creators').update(patch).eq('id', me.id).select().single();
   btn.disabled = false;
-  if (res.error) { setStatus('profileStatus', 'Não salvou. Tenta de novo.', true); return; }
+  if (res.error) {
+    var em = (res.error.message || '') + ' ' + (res.error.details || '');
+    if (/username/i.test(em)) { setStatus('pfUserStatus', 'Esse @ já está em uso. Escolhe outro, por favor.', true); return; }
+    if (/contact_email/i.test(em)) { setStatus('pfEmailStatus', 'Esse e-mail já está em outra conta. Usa outro e-mail.', true); return; }
+    setStatus('profileStatus', 'Não salvou. Tenta de novo.', true); return;
+  }
   me = res.data;
   setStatus('profileStatus', 'Salvo! Seus dados estão atualizados.');
 }
@@ -1151,9 +1282,6 @@ async function loadDailyLoop() {
 function wire() {
   $('loginBtn').addEventListener('click', logIn);
   $('signupBtn').addEventListener('click', signUp);
-  $('forgotLink').addEventListener('click', function () {
-    $('forgotHint').classList.toggle('hidden');
-  });
   $('showLoginPass').addEventListener('change', function () {
     $('loginPass').type = this.checked ? 'text' : 'password';
   });
@@ -1161,7 +1289,7 @@ function wire() {
     var t = this.checked ? 'text' : 'password';
     $('suPass').type = t; $('suPass2').type = t;
   });
-  ['loginWhats', 'loginPass'].forEach(function (id) {
+  ['loginId', 'loginPass'].forEach(function (id) {
     $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') logIn(); });
   });
   ['suName', 'suWhats', 'suTiktok', 'suPass', 'suPass2'].forEach(function (id) {
@@ -1169,6 +1297,63 @@ function wire() {
   });
   $('goSignup').addEventListener('click', function () { show('view-signup'); });
   $('goLogin').addEventListener('click', function () { show('view-login'); });
+  // Recuperacao de senha: painel com identificador, caminho do
+  // e-mail primeiro, equipe no WhatsApp como reserva.
+  if ($('forgotLink')) $('forgotLink').addEventListener('click', function () {
+    $('forgotPanel').classList.toggle('hidden');
+    if ($('recId') && !$('recId').value) $('recId').value = $('loginId').value;
+  });
+  if ($('recBtn')) $('recBtn').addEventListener('click', requestRecovery);
+  // Primeiro acesso do piloto
+  if ($('goPrimeiro')) $('goPrimeiro').addEventListener('click', function () { show('view-primeiro'); restoreFaState(); });
+  if ($('goLoginFromFa')) $('goLoginFromFa').addEventListener('click', function () { show('view-login'); });
+  if ($('faFindBtn')) $('faFindBtn').addEventListener('click', faFind);
+  if ($('faToStep2')) $('faToStep2').addEventListener('click', function () { faShowStep(2); });
+  if ($('faEmailBtn')) $('faEmailBtn').addEventListener('click', faEmailNext);
+  if ($('faEmailSkip')) $('faEmailSkip').addEventListener('click', function () { faState.email = ''; saveFaState(); faShowStep(3); });
+  if ($('faUserBtn')) $('faUserBtn').addEventListener('click', faUserNext);
+  if ($('faSuggestBtn')) $('faSuggestBtn').addEventListener('click', function () {
+    $('faUsername').value = suggestUsername(faState.name || '');
+    faCheckUsername();
+  });
+  if ($('faUsername')) {
+    var faDeb = null;
+    $('faUsername').addEventListener('input', function () { clearTimeout(faDeb); faDeb = setTimeout(faCheckUsername, 450); });
+  }
+  if ($('showFaPass')) $('showFaPass').addEventListener('change', function () {
+    var t = this.checked ? 'text' : 'password';
+    $('faPass').type = t; $('faPass2').type = t;
+  });
+  if ($('faCreateBtn')) $('faCreateBtn').addEventListener('click', faCreate);
+  if ($('cfLogoutBtn')) $('cfLogoutBtn').addEventListener('click', logOut);
+  // Username para quem ja tinha conta
+  if ($('unSaveBtn')) $('unSaveBtn').addEventListener('click', unSave);
+  if ($('unLaterBtn')) $('unLaterBtn').addEventListener('click', function () {
+    window._usernamePromptSeen = true;
+    $('appShell').classList.remove('hidden');
+    go('view-home');
+  });
+  if ($('unSuggestBtn')) $('unSuggestBtn').addEventListener('click', function () {
+    $('unInput').value = suggestUsername(me ? me.name : '');
+    unCheck();
+  });
+  if ($('unInput')) {
+    var unDeb = null;
+    $('unInput').addEventListener('input', function () { clearTimeout(unDeb); unDeb = setTimeout(unCheck, 450); });
+  }
+  if ($('suUsername')) {
+    var suDeb = null;
+    $('suUsername').addEventListener('input', function () {
+      clearTimeout(suDeb);
+      suDeb = setTimeout(async function () {
+        var u = cleanUsername($('suUsername').value);
+        if (!u) { setStatus('suUserStatus', ''); return; }
+        if (!validUsername(u)) { setStatus('suUserStatus', 'De 3 a 20 caracteres: letras minúsculas, números, ponto e underline.', true); return; }
+        var ok = await usernameAvailable(u, null);
+        setStatus('suUserStatus', ok === true ? '@' + u + ' está livre.' : (ok === false ? 'Esse @ já está em uso.' : ''), ok === false);
+      }, 450);
+    });
+  }
   $('logoutBtn').addEventListener('click', logOut);
   $('pendingLogoutBtn').addEventListener('click', logOut);
   document.querySelectorAll('[data-nav]').forEach(function (el) {
@@ -1533,4 +1718,387 @@ async function loadShopeeGuide() {
       loadShopeeGuide();
     });
   });
+}
+
+/* ============================================================
+   Modulo Piloto: primeiro acesso da criadora importada,
+   confirmar dados e boas-vindas personalizado por segmento.
+   Gracioso: se a migration do piloto ainda nao rodou, as
+   buscas falham e o fluxo mostra o caminho do cadastro normal.
+============================================================ */
+var faState = { step: 1, whatsapp: '', name: '', email: '', username: '', found: null };
+function saveFaState() {
+  try { sessionStorage.setItem('faState', JSON.stringify({ step: faState.step, whatsapp: faState.whatsapp, name: faState.name, email: faState.email, username: faState.username })); } catch (e) {}
+}
+function restoreFaState() {
+  try {
+    var s = JSON.parse(sessionStorage.getItem('faState') || 'null');
+    if (s && s.whatsapp) {
+      faState = Object.assign(faState, s);
+      if ($('faWhats')) $('faWhats').value = faState.whatsapp;
+      if ($('faEmail')) $('faEmail').value = faState.email || '';
+      if ($('faUsername')) $('faUsername').value = faState.username || '';
+    }
+  } catch (e) {}
+}
+function faDots(step) {
+  document.querySelectorAll('#faDots span').forEach(function (d, i) {
+    d.classList.toggle('on', i === step - 1);
+    d.classList.toggle('done', i < step - 1);
+  });
+}
+function faShowStep(n) {
+  faState.step = n;
+  [1, 2, 3, 4].forEach(function (i) {
+    var el = $('faStep' + i);
+    if (el) el.classList.toggle('hidden', i !== n);
+  });
+  faDots(n);
+  saveFaState();
+  window.scrollTo(0, 0);
+}
+async function faFind() {
+  var whats = normalizeWa($('faWhats').value);
+  if (whats.length < 12) { setStatus('faStatus1', 'Falta seu WhatsApp com DDD.', true); return; }
+  var btn = $('faFindBtn'); btn.disabled = true;
+  setStatus('faStatus1', 'Procurando seu cadastro...');
+  $('faFoundCard').classList.add('hidden');
+  try {
+    var r = await sb.rpc('pilot_lookup', { p_whatsapp: whats, p_email: null });
+    btn.disabled = false;
+    if (r.error) throw r.error;
+    var d = r.data || {};
+    if (!d.found) {
+      setStatus('faStatus1', 'Não achei cadastro com esse número. Confere o número, ou cria sua conta no cadastro normal que a equipe te ativa.', true);
+      return;
+    }
+    if (d.claimed) {
+      setStatus('faStatus1', 'Esse cadastro já foi ativado. É só entrar com seu WhatsApp, seu @ ou seu e-mail e sua senha.', true);
+      return;
+    }
+    faState.whatsapp = whats;
+    faState.found = d;
+    faState.name = d.first_name || '';
+    setStatus('faStatus1', '');
+    $('faFoundTitle').textContent = 'Te achei, ' + (d.first_name || 'criadora') + '!';
+    var prod = d.product_focus ? (PRODUCT_NAME[d.product_focus] || d.product_focus) : '';
+    $('faFoundText').textContent = 'Cadastro de ' + [d.city, d.state].filter(Boolean).join('/') + (prod ? ', produto principal ' + prod : '') + '. Confere se é você e continua.';
+    $('faFoundCard').classList.remove('hidden');
+    if (d.has_email) {
+      $('faEmailHint').textContent = 'A gente já tem um e-mail seu salvo, começando com ' + (d.email_hint || 'seu e-mail') + '. No próximo passo você confirma ele.';
+    } else {
+      $('faEmailHint').textContent = '';
+    }
+    saveFaState();
+  } catch (e) {
+    btn.disabled = false;
+    setStatus('faStatus1', 'Não deu para procurar agora. Tenta de novo em um minutinho, ou cria sua conta no cadastro normal.', true);
+  }
+}
+async function faEmailNext() {
+  var email = $('faEmail').value.trim().toLowerCase();
+  if (!email) { setStatus('faEmailStatus', 'Escreve seu e-mail, ou toca em Pular por enquanto.', true); return; }
+  if (!validEmail(email)) { setStatus('faEmailStatus', 'Esse e-mail não parece certo. Confere e tenta de novo.', true); return; }
+  var ok = await emailAvailable(email, null);
+  if (ok === false) { setStatus('faEmailStatus', 'Esse e-mail já está em outra conta. Usa outro e-mail, ou pula e resolve depois em Meus dados.', true); return; }
+  faState.email = email;
+  setStatus('faEmailStatus', '');
+  faShowStep(3);
+}
+async function faCheckUsername() {
+  var u = cleanUsername($('faUsername').value);
+  $('faUsername').value = u;
+  if (!u) { setStatus('faUserStatus', ''); return true; }
+  if (!validUsername(u)) { setStatus('faUserStatus', 'De 3 a 20 caracteres: letras minúsculas, números, ponto e underline, sem começar com ponto.', true); return false; }
+  var ok = await usernameAvailable(u, null);
+  if (ok === true) { setStatus('faUserStatus', '@' + u + ' está livre. É seu se você quiser.'); return true; }
+  if (ok === false) { setStatus('faUserStatus', 'Esse @ já está em uso. Escolhe outro, por favor.', true); return false; }
+  setStatus('faUserStatus', '');
+  return true;
+}
+async function faUserNext() {
+  var u = cleanUsername($('faUsername').value);
+  if (!validUsername(u)) { setStatus('faUserStatus', 'Escolhe seu @: de 3 a 20 caracteres, letras minúsculas, números, ponto e underline.', true); return; }
+  var ok = await faCheckUsername();
+  if (!ok) return;
+  faState.username = u;
+  faShowStep(4);
+}
+async function faCreate() {
+  var pass = $('faPass').value;
+  var pass2 = $('faPass2').value;
+  if (pass.length < 6) { setStatus('faStatus4', 'Sua senha precisa de pelo menos 6 caracteres.', true); return; }
+  if (pass !== pass2) { setStatus('faStatus4', 'As senhas não conferem. Digita a mesma senha nos dois campos.', true); return; }
+  var btn = $('faCreateBtn'); btn.disabled = true;
+  setStatus('faStatus4', 'Criando sua conta...');
+  var res = await sb.auth.signUp({
+    email: waEmail(faState.whatsapp),
+    password: pass,
+    options: { data: { whatsapp: faState.whatsapp, name: faState.name, username: faState.username, contact_email: faState.email } }
+  });
+  if (res.error) {
+    btn.disabled = false;
+    if ((res.error.message || '').indexOf('already registered') > -1) {
+      setStatus('faStatus4', 'Esse WhatsApp já tem conta. Volta e toca em Entrar.', true);
+    } else {
+      setStatus('faStatus4', 'Algo deu errado. Confere sua internet e tenta de novo.', true);
+    }
+    return;
+  }
+  if (!res.data.session) {
+    btn.disabled = false;
+    setStatus('faStatus4', 'Conta criada. Agora toca em Entrar e use seu WhatsApp e sua senha. Na entrada a gente junta seu cadastro.');
+    show('view-login');
+    if ($('loginId')) $('loginId').value = faState.whatsapp;
+    return;
+  }
+  // Garante username e e-mail na linha dela (a trigger pode nao
+  // ter lido os metadados) e junta o cadastro importado.
+  var userRes = await sb.auth.getUser();
+  var uid = userRes.data.user && userRes.data.user.id;
+  if (uid) {
+    await sb.from('creators').update({ username: faState.username || null, contact_email: faState.email || null }).eq('id', uid);
+    try { await sb.rpc('claim_pilot_import', {}); } catch (e) { /* sem a migration, cai no fluxo normal */ }
+  }
+  try { sessionStorage.removeItem('faState'); } catch (e) {}
+  btn.disabled = false;
+  setStatus('faStatus4', '');
+  await afterLogin();
+}
+
+/* ---------- Confirmar dados ---------- */
+var cfStep = 0;
+var cfData = null;
+var cfCorrections = {};
+var CF_STEPS = ['address', 'name', 'instagram', 'product'];
+function cfDots() {
+  document.querySelectorAll('#cfDots span').forEach(function (d, i) {
+    d.classList.toggle('on', i === cfStep);
+    d.classList.toggle('done', i < cfStep);
+  });
+}
+function addrBlock(m) {
+  var lines = [];
+  if (m.ship_name) lines.push(esc(m.ship_name));
+  var street = [m.ship_street, m.ship_number].filter(Boolean).join(', ');
+  if (m.ship_complement) street += ' · ' + m.ship_complement;
+  if (street) lines.push(esc(street));
+  if (m.ship_district) lines.push(esc(m.ship_district));
+  var city = [m.ship_city, m.ship_state].filter(Boolean).join('/');
+  if (city) lines.push(esc(city));
+  if (m.ship_cep) lines.push('CEP ' + esc(m.ship_cep));
+  return lines.length ? '<div class="addrBlock">' + lines.join('<br>') + '</div>' : '<div class="addrBlock">Você ainda não tem endereço salvo.</div>';
+}
+function cfBtns(extra) {
+  return '<div class="cfBtns"><button class="btn" data-cf="ok">Está certo</button><button class="btn ghost" data-cf="fix">Corrigir</button></div>' +
+    '<button class="linkBtn" data-cf="later" style="margin-top:10px;">Deixar para depois</button>' + (extra || '');
+}
+function showConfirm() {
+  cfStep = 0;
+  cfCorrections = {};
+  cfRender();
+  show('view-confirmar');
+}
+function cfRender() {
+  cfDots();
+  var box = $('cfCard');
+  var step = CF_STEPS[cfStep];
+  var total = CF_STEPS.length;
+  var head = '<p class="hint">Passo ' + (cfStep + 1) + ' de ' + total + '</p>';
+  if (step === 'address') {
+    box.innerHTML = '<div class="card"><h3>Seu endereço de entrega</h3>' +
+      '<p>É para este endereço que sua amostra vai. Confere com calma, é o dado mais importante.</p>' +
+      addrBlock(me) + '<div id="cfEdit"></div>' + cfBtns() + '</div>';
+  } else if (step === 'name') {
+    box.innerHTML = '<div class="card"><h3>Seu nome e seu TikTok</h3>' +
+      '<div class="addrBlock">' + esc(me.name || 'Sem nome salvo') + '<br>TikTok: ' + esc(me.tiktok_handle ? '@' + String(me.tiktok_handle).replace(/^@/, '') : 'não salvo') + '</div>' +
+      '<div id="cfEdit"></div>' + cfBtns() + '</div>';
+  } else if (step === 'instagram') {
+    box.innerHTML = '<div class="card"><h3>Seu Instagram</h3>' +
+      '<p>É nele que a collab com a Grivalle sai, no seu perfil.</p>' +
+      '<div class="addrBlock">' + esc(me.instagram_handle ? '@' + String(me.instagram_handle).replace(/^@/, '') : 'Você ainda não salvou seu Instagram.') + '</div>' +
+      '<div id="cfEdit"></div>' + cfBtns() + '</div>';
+  } else {
+    box.innerHTML = '<div class="card"><h3>Seu produto principal</h3>' +
+      '<p>É o produto que você vende e grava hoje.</p>' +
+      '<div class="addrBlock">' + esc(me.product_focus ? (PRODUCT_NAME[me.product_focus] || me.product_focus) : 'Ainda vai ser definido com a equipe.') + '</div>' +
+      '<div id="cfEdit"></div>' + cfBtns() + '</div>';
+  }
+  box.querySelector('[data-cf="ok"]').addEventListener('click', function () { cfNext(); });
+  box.querySelector('[data-cf="later"]').addEventListener('click', function () { cfNext(); });
+  box.querySelector('[data-cf="fix"]').addEventListener('click', cfOpenEdit);
+}
+function cfOpenEdit() {
+  var step = CF_STEPS[cfStep];
+  var ed = $('cfEdit');
+  if (step === 'address') {
+    ed.innerHTML =
+      '<label>Nome de quem recebe</label><input id="cfShipName" type="text">' +
+      '<label>CEP</label><input id="cfCep" type="text" inputmode="numeric">' +
+      '<label>Rua</label><input id="cfStreet" type="text">' +
+      '<label>Número</label><input id="cfNumber" type="text">' +
+      '<label>Complemento</label><input id="cfComplement" type="text">' +
+      '<label>Bairro</label><input id="cfDistrict" type="text">' +
+      '<label>Cidade</label><input id="cfCity" type="text">' +
+      '<label>Estado (UF)</label><input id="cfState" type="text" maxlength="2">' +
+      '<button class="btn" id="cfSaveBtn" style="margin-top:14px;">Salvar e continuar</button>';
+    $('cfShipName').value = me.ship_name || '';
+    $('cfCep').value = me.ship_cep || '';
+    $('cfStreet').value = me.ship_street || '';
+    $('cfNumber').value = me.ship_number || '';
+    $('cfComplement').value = me.ship_complement || '';
+    $('cfDistrict').value = me.ship_district || '';
+    $('cfCity').value = me.ship_city || '';
+    $('cfState').value = me.ship_state || '';
+    $('cfCep').addEventListener('blur', function () { cepAutofill(this.value, { street: 'cfStreet', district: 'cfDistrict', city: 'cfCity', state: 'cfState' }); });
+  } else if (step === 'name') {
+    ed.innerHTML =
+      '<label>Seu nome</label><input id="cfName" type="text">' +
+      '<label>Seu @ no TikTok</label><input id="cfTiktok" type="text">' +
+      '<button class="btn" id="cfSaveBtn" style="margin-top:14px;">Salvar e continuar</button>';
+    $('cfName').value = me.name || '';
+    $('cfTiktok').value = me.tiktok_handle || '';
+  } else if (step === 'instagram') {
+    ed.innerHTML =
+      '<label>Seu @ no Instagram</label><input id="cfInstagram" type="text">' +
+      '<button class="btn" id="cfSaveBtn" style="margin-top:14px;">Salvar e continuar</button>';
+    $('cfInstagram').value = me.instagram_handle || '';
+  } else {
+    ed.innerHTML =
+      '<label>Qual produto você quer como principal?</label>' +
+      '<select id="cfProduct"><option value="MAGM7">MAG M7</option><option value="CREATINA">Creatina Skin</option></select>' +
+      '<p class="hint">A troca do produto principal quem confirma é a equipe. Seu pedido fica anotado aqui e a gente fala com você.</p>' +
+      '<button class="btn" id="cfSaveBtn" style="margin-top:14px;">Anotar e continuar</button>';
+    $('cfProduct').value = me.product_focus || 'MAGM7';
+  }
+  $('cfSaveBtn').addEventListener('click', cfSaveEdit);
+}
+async function cfSaveEdit() {
+  var step = CF_STEPS[cfStep];
+  var patch = {};
+  if (step === 'address') {
+    var fields = { ship_name: 'cfShipName', ship_cep: 'cfCep', ship_street: 'cfStreet', ship_number: 'cfNumber', ship_complement: 'cfComplement', ship_district: 'cfDistrict', ship_city: 'cfCity', ship_state: 'cfState' };
+    Object.keys(fields).forEach(function (k) {
+      var v = $(fields[k]).value.trim() || null;
+      if (v !== (me[k] || null)) cfCorrections[k] = v;
+      patch[k] = v;
+    });
+  } else if (step === 'name') {
+    var nm = $('cfName').value.trim() || null;
+    var tk = $('cfTiktok').value.trim().replace(/^@/, '') || null;
+    if (nm !== (me.name || null)) cfCorrections.name = nm;
+    if (tk !== (me.tiktok_handle || null)) cfCorrections.tiktok_handle = tk;
+    patch.name = nm; patch.tiktok_handle = tk;
+  } else if (step === 'instagram') {
+    var ig = $('cfInstagram').value.trim().replace(/^@/, '') || null;
+    if (ig !== (me.instagram_handle || null)) cfCorrections.instagram_handle = ig;
+    patch.instagram_handle = ig;
+  } else {
+    var pf = $('cfProduct').value;
+    if (pf !== me.product_focus) cfCorrections.product_focus_review = pf;
+    patch = null; // Troca de produto: so o pedido, quem muda e a equipe.
+  }
+  if (patch) {
+    var res = await sb.from('creators').update(patch).eq('id', me.id).select().single();
+    if (res.error) { setStatus('cfStatus', 'Não salvou agora. Tenta de novo.', true); return; }
+    me = res.data;
+  }
+  setStatus('cfStatus', '');
+  cfNext();
+}
+async function cfNext() {
+  if (cfStep < CF_STEPS.length - 1) { cfStep++; cfRender(); return; }
+  // Ultimo passo: fecha o fluxo com um evento so.
+  try {
+    var r = await sb.rpc('finish_pilot_confirmation', { p_corrections: cfCorrections });
+    if (r.error) throw r.error;
+  } catch (e) {
+    // Sem a funcao (migration pendente), fecha local no banco dela.
+    await sb.from('creators').update({ needs_confirmation: false, confirmed_at: new Date().toISOString() }).eq('id', me.id);
+  }
+  me.needs_confirmation = false;
+  me.confirmed_at = new Date().toISOString();
+  logAppEvent('pilot_data_confirmed', { corrections: Object.keys(cfCorrections).length });
+  if (me.onboarding_segment && !me.onboarding_done) { showBoasvindas(); return; }
+  $('appShell').classList.remove('hidden');
+  go('view-home');
+}
+
+/* ---------- Boas-vindas por segmento ---------- */
+var bvStep = 0;
+var BV_CARDS = {
+  SELLER: [
+    { t: 'Seus números já estão aqui', body: function () { return 'Você vendeu <span class="big">' + money(window._pilotGmv30d || 0) + '</span> nos últimos 30 dias, e sua conta já nasce com seu nível e seus pontos valendo. Nada de começar do zero.'; }, btn: 'Continuar' },
+    { t: 'Tudo em um lugar só', body: function () { return 'Seus vídeos, seus códigos e suas vendas ficam aqui agora. Sem mandar link no WhatsApp para cada passo.'; }, btn: 'Continuar' },
+    { t: 'Manda o link de hoje', body: function () { return 'Postou hoje? Cola o link agora e o dia já conta na sua ofensiva.'; }, btn: 'Enviar meu link de hoje', view: 'view-enviar' }
+  ],
+  POSTER: [
+    { t: 'Sua ofensiva começa hoje', body: function () { return 'Postou 1 vídeo ou link no dia, a chama acende. Você começa com 4 congelamentos para descansar sem perder a sequência.'; }, btn: 'Continuar' },
+    { t: 'Sua amostra mora aqui agora', body: function () { return 'Pedido, envio e código de rastreio aparecem aqui na plataforma. Sem precisar perguntar no WhatsApp onde está.'; }, btn: 'Continuar' },
+    { t: 'Manda o link de hoje', body: function () { return 'Você já está postando. Cola o link do vídeo de hoje e mantém o ritmo.'; }, btn: 'Enviar meu link de hoje', view: 'view-enviar' }
+  ],
+  DORMANT: [
+    { t: 'Que bom te ver de volta', body: function () { return 'Você já vendeu com a gente e seu histórico está salvo aqui. Vamos retomar no seu ritmo, um vídeo por vez.'; }, btn: 'Continuar' },
+    { t: 'Sua amostra está com você?', body: function () { return 'Seu produto já foi entregue. Confere seus dados, pega a ideia de hoje e grava o primeiro vídeo da volta.'; }, btn: 'Continuar' },
+    { t: 'A ideia de hoje está pronta', body: function () { return 'Na tela inicial tem uma ideia de conteúdo de hoje, com roteiro curto. Salva ela e o dia já começa.'; }, btn: 'Ver a ideia de hoje', view: 'view-home' }
+  ]
+};
+function bvDots() {
+  document.querySelectorAll('#bvDots span').forEach(function (d, i) {
+    d.classList.toggle('on', i === bvStep);
+    d.classList.toggle('done', i < bvStep);
+  });
+}
+async function showBoasvindas() {
+  bvStep = 0;
+  var first = (me.name || 'criadora').split(' ')[0];
+  $('bvTitle').textContent = 'Bem-vinda, ' + first + '!';
+  // GMV 30d dela para o cartao do segmento SELLER.
+  var since = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+  var sr = await sb.from('sales_daily').select('gmv').eq('creator_id', me.id).gte('sale_date', since);
+  window._pilotGmv30d = (sr.data || []).reduce(function (a, r) { return a + Number(r.gmv || 0); }, 0);
+  bvRender();
+  show('view-boasvindas');
+}
+function bvRender() {
+  bvDots();
+  var cards = BV_CARDS[me.onboarding_segment] || BV_CARDS.POSTER;
+  var c = cards[bvStep];
+  var box = $('bvCard');
+  box.innerHTML = '<div class="card segCard"><h3>' + esc(c.t) + '</h3><p>' + c.body() + '</p>' +
+    '<button class="btn" id="bvBtn">' + esc(c.btn) + '</button></div>';
+  $('bvBtn').addEventListener('click', async function () {
+    if (bvStep < cards.length - 1) { bvStep++; bvRender(); return; }
+    await sb.from('creators').update({ onboarding_done: true }).eq('id', me.id);
+    me.onboarding_done = true;
+    logAppEvent('pilot_onboarding_done', { segment: me.onboarding_segment });
+    $('appShell').classList.remove('hidden');
+    go(c.view || 'view-home');
+  });
+}
+
+/* ---------- Username para quem ja tinha conta ---------- */
+function showUsernamePrompt() {
+  if ($('unInput') && me && me.name) $('unInput').value = suggestUsername(me.name);
+  show('view-username');
+}
+async function unCheck() {
+  var u = cleanUsername($('unInput').value);
+  if (!u) { setStatus('unStatus', ''); return true; }
+  if (!validUsername(u)) { setStatus('unStatus', 'De 3 a 20 caracteres: letras minúsculas, números, ponto e underline, sem começar com ponto.', true); return false; }
+  var ok = await usernameAvailable(u, me ? me.id : null);
+  if (ok === true) { setStatus('unStatus', '@' + u + ' está livre.'); return true; }
+  if (ok === false) { setStatus('unStatus', 'Esse @ já está em uso. Escolhe outro, por favor.', true); return false; }
+  return true;
+}
+async function unSave() {
+  var u = cleanUsername($('unInput').value);
+  if (!validUsername(u)) { setStatus('unStatus', 'Escolhe seu @: de 3 a 20 caracteres, letras minúsculas, números, ponto e underline.', true); return; }
+  if (!(await unCheck())) return;
+  var res = await sb.from('creators').update({ username: u }).eq('id', me.id).select().single();
+  if (res.error) { setStatus('unStatus', 'Esse @ já está em uso ou não salvou. Escolhe outro, por favor.', true); return; }
+  me = res.data;
+  window._usernamePromptSeen = true;
+  $('appShell').classList.remove('hidden');
+  go('view-home');
 }

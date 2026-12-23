@@ -199,3 +199,16 @@ nav.tabbar button.on { color: #35d07f; }
 .checkItem:first-of-type { border-top: none; }
 .checkItem .okMark { color: #35d07f; font-weight: 900; flex: none; }
 .copyBtn { background: #141714; border: 1px solid #333c33; color: #ddd; border-radius: 10px; padding: 9px 12px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
+
+/* Primeiro acesso, confirmar dados e boas-vindas */
+.faDots { display: flex; gap: 8px; margin: 14px 0 4px; }
+.faDots span { width: 26px; height: 6px; border-radius: 999px; background: #232823; }
+.faDots span.on { background: #35d07f; }
+.faDots span.done { background: #1f9d57; }
+.userWrap { display: flex; align-items: center; gap: 2px; background: #0d100d; border: 1px solid #2c362c; border-radius: 12px; padding: 0 12px; margin-top: 6px; }
+.userWrap span { color: #35d07f; font-weight: 800; font-size: 16px; }
+.userWrap input { flex: 1; border: none !important; background: transparent !important; margin: 0 !important; padding-left: 2px !important; }
+.addrBlock { background: #0d100d; border: 1px solid #2c362c; border-radius: 12px; padding: 14px; margin-top: 10px; font-size: 15px; line-height: 1.6; color: #e6eee3; }
+.cfBtns { display: flex; gap: 10px; margin-top: 14px; }
+.cfBtns .btn { flex: 1; margin-top: 0; }
+.segCard .big { font-size: 30px; font-weight: 800; color: #35d07f; }

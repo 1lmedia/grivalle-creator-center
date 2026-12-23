@@ -26,17 +26,120 @@
   <!-- LOGIN -->
   <section class="view" id="view-login">
     <h1>Oi, criadora</h1>
-    <p class="sub">Entre com seu WhatsApp e sua senha para ver seus pontos, suas vendas e suas campanhas.</p>
-    <label>Seu WhatsApp (com DDD)</label>
-    <input id="loginWhats" type="tel" inputmode="numeric" autocomplete="username" placeholder="Ex.: 11 99999-9999">
+    <p class="sub">Entre com seu WhatsApp, seu @ da Grivalle ou seu e-mail, e sua senha.</p>
+    <label>Seu WhatsApp, seu @ ou seu e-mail</label>
+    <input id="loginId" type="text" autocomplete="username" placeholder="Ex.: 11 99999-9999, @seunome ou voce@email.com">
     <label>Sua senha</label>
     <input id="loginPass" type="password" autocomplete="current-password" placeholder="Sua senha">
     <label class="checkline"><input type="checkbox" id="showLoginPass"> Mostrar senha</label>
     <button class="btn" id="loginBtn">Entrar</button>
     <div class="status" id="loginStatus"></div>
     <p class="switch"><a id="forgotLink">Esqueci minha senha</a></p>
-    <div class="hint hidden" id="forgotHint">Sem problema. Chama a equipe Grivalle no WhatsApp, no número de sempre, que a gente cria uma senha nova pra você na hora. Sua conta e seus pontos continuam os mesmos.</div>
+    <div class="card hidden" id="forgotPanel">
+      <h3>Recuperar sua senha</h3>
+      <p>Se você salvou seu e-mail aqui, as instruções para criar uma senha nova vão para ele.</p>
+      <label>Seu WhatsApp, seu @ ou seu e-mail</label>
+      <input id="recId" type="text" placeholder="O mesmo que você usa para entrar">
+      <button class="btn small" id="recBtn">Quero recuperar minha senha</button>
+      <div class="status" id="recStatus"></div>
+      <p class="hint">Ainda não tem e-mail salvo? Sem problema: chama a equipe Grivalle no WhatsApp, no número de sempre, que a gente cria uma senha nova pra você na hora. Sua conta e seus pontos continuam os mesmos.</p>
+    </div>
+    <p class="switch">É uma das criadoras convidadas do piloto? <a id="goPrimeiro">Primeiro acesso por aqui</a></p>
     <p class="switch">Ainda não tem conta? <a id="goSignup">Criar minha conta</a></p>
+  </section>
+
+  <!-- PRIMEIRO ACESSO: criadora importada cria a conta -->
+  <section class="view" id="view-primeiro">
+    <h1>Primeiro acesso</h1>
+    <p class="sub">Se a equipe Grivalle te chamou para o piloto, seu cadastro já está aqui. É só achar ele e criar sua senha.</p>
+    <div class="faDots" id="faDots"><span class="on"></span><span></span><span></span><span></span></div>
+
+    <div id="faStep1">
+      <label>Seu WhatsApp (com DDD) *</label>
+      <input id="faWhats" type="tel" inputmode="numeric" autocomplete="username" placeholder="Ex.: 11 99999-9999">
+      <div class="hint">É o número que você usa com a equipe Grivalle. Ele é seu cadastro principal e também serve para entrar depois.</div>
+      <button class="btn" id="faFindBtn">Achar meu cadastro</button>
+      <div class="status" id="faStatus1"></div>
+      <div class="card hidden" id="faFoundCard">
+        <h3 id="faFoundTitle">Te achei!</h3>
+        <p id="faFoundText"></p>
+        <button class="btn small" id="faToStep2">É esse mesmo, continuar</button>
+      </div>
+    </div>
+
+    <div id="faStep2" class="hidden">
+      <div class="card">
+        <h3>Seu e-mail principal <span class="badge gray">Opcional</span></h3>
+        <p>É para recuperar sua senha se você esquecer. Só para isso, nada de propaganda.</p>
+        <p class="hint" id="faEmailHint"></p>
+        <label>Seu e-mail</label>
+        <input id="faEmail" type="email" autocomplete="email" placeholder="Ex.: voce@email.com">
+        <div class="status" id="faEmailStatus"></div>
+        <button class="btn" id="faEmailBtn">Salvar meu e-mail e continuar</button>
+        <button class="btn ghost" id="faEmailSkip">Pular por enquanto</button>
+        <p class="hint">Sem e-mail salvo, se você esquecer a senha, a troca é só com a equipe no WhatsApp.</p>
+      </div>
+    </div>
+
+    <div id="faStep3" class="hidden">
+      <div class="card">
+        <h3>Escolha seu @ na Grivalle *</h3>
+        <p>Esse @ é só seu aqui dentro da Grivalle. É com ele que as outras criadoras vão te conhecer na comunidade. Não é seu Instagram nem seu TikTok.</p>
+        <label>Seu @</label>
+        <div class="userWrap"><span>@</span><input id="faUsername" type="text" autocomplete="username" placeholder="seunome"></div>
+        <div class="hint">De 3 a 20 caracteres: letras minúsculas, números, ponto e underline. Sem espaços.</div>
+        <div class="status" id="faUserStatus"></div>
+        <button class="btn ghost small" id="faSuggestBtn">Sugerir um @ para mim</button>
+        <button class="btn" id="faUserBtn">Continuar</button>
+      </div>
+    </div>
+
+    <div id="faStep4" class="hidden">
+      <div class="card">
+        <h3>Crie sua senha *</h3>
+        <label>Sua senha</label>
+        <input id="faPass" type="password" autocomplete="new-password" placeholder="Mínimo de 6 caracteres">
+        <label>Repita sua senha</label>
+        <input id="faPass2" type="password" autocomplete="new-password" placeholder="A mesma senha de novo">
+        <label class="checkline"><input type="checkbox" id="showFaPass"> Mostrar senha</label>
+        <button class="btn" id="faCreateBtn">Criar minha conta e entrar</button>
+        <div class="status" id="faStatus4"></div>
+      </div>
+    </div>
+    <p class="switch">Já criou sua conta? <a id="goLoginFromFa">Entrar</a></p>
+  </section>
+
+  <!-- CONFIRMAR DADOS: primeiro login da criadora importada -->
+  <section class="view" id="view-confirmar">
+    <h1>Confere seus dados</h1>
+    <p class="sub">A gente já tinha quase tudo salvo do seu cadastro. Confere um por um, por favor. O endereço é o mais importante: é para ele que sua amostra vai.</p>
+    <div class="faDots" id="cfDots"><span class="on"></span><span></span><span></span><span></span></div>
+    <div id="cfCard"></div>
+    <div class="status" id="cfStatus"></div>
+    <button class="btn ghost" id="cfLogoutBtn">Sair da conta</button>
+  </section>
+
+  <!-- BOAS-VINDAS PERSONALIZADO -->
+  <section class="view" id="view-boasvindas">
+    <h1 id="bvTitle">Bem-vinda!</h1>
+    <p class="sub" id="bvSub">Preparamos seu começo do seu jeito.</p>
+    <div class="faDots" id="bvDots"><span class="on"></span><span></span><span></span></div>
+    <div id="bvCard"></div>
+  </section>
+
+  <!-- USERNAME PARA QUEM JA TEM CONTA -->
+  <section class="view" id="view-username">
+    <h1>Escolha seu @ na Grivalle</h1>
+    <p class="sub">Agora toda criadora tem um @ só dela aqui dentro, para a comunidade que vem aí. Não é seu Instagram nem seu TikTok.</p>
+    <div class="card">
+      <label>Seu @</label>
+      <div class="userWrap"><span>@</span><input id="unInput" type="text" autocomplete="username" placeholder="seunome"></div>
+      <div class="hint">De 3 a 20 caracteres: letras minúsculas, números, ponto e underline. Sem espaços.</div>
+      <div class="status" id="unStatus"></div>
+      <button class="btn ghost small" id="unSuggestBtn">Sugerir um @ para mim</button>
+      <button class="btn" id="unSaveBtn">Salvar meu @</button>
+      <button class="btn ghost" id="unLaterBtn">Deixar para depois</button>
+    </div>
   </section>
 
   <!-- SIGNUP -->
@@ -50,6 +153,13 @@
     <div class="hint">É assim que a gente reconhece você. Use sempre o mesmo número, tá?</div>
     <label>Seu @ no TikTok</label>
     <input id="suTiktok" type="text" placeholder="Ex.: @mariaindica">
+    <label>Escolha seu @ na Grivalle *</label>
+    <div class="userWrap"><span>@</span><input id="suUsername" type="text" autocomplete="username" placeholder="seunome"></div>
+    <div class="hint">Esse @ é só seu aqui dentro da Grivalle, para a comunidade. Não é seu Instagram nem seu TikTok. De 3 a 20 caracteres, letras minúsculas, números, ponto e underline.</div>
+    <div class="status" id="suUserStatus"></div>
+    <label>Seu e-mail principal <span class="hint" style="display:inline;">(opcional)</span></label>
+    <input id="suEmail" type="email" autocomplete="email" placeholder="Ex.: voce@email.com">
+    <div class="hint">É para recuperar sua senha se você esquecer. Só para isso, nada de propaganda. Sem e-mail, a troca de senha é só com a equipe no WhatsApp.</div>
     <label>Crie uma senha *</label>
     <input id="suPass" type="password" autocomplete="new-password" placeholder="Mínimo de 6 caracteres">
     <label>Repita sua senha *</label>
@@ -407,6 +517,14 @@
       <input id="pfTiktok" type="text">
       <label>Seu @ no Instagram</label>
       <input id="pfInstagram" type="text">
+      <label>Seu @ na Grivalle</label>
+      <div class="userWrap"><span>@</span><input id="pfUsername" type="text" autocomplete="username" placeholder="seunome"></div>
+      <div class="hint">É seu nome aqui dentro da Grivalle, para a comunidade. Para trocar, escolhe um @ livre e salva aqui embaixo.</div>
+      <div class="status" id="pfUserStatus"></div>
+      <label>Seu e-mail principal</label>
+      <input id="pfEmail" type="email" autocomplete="email" placeholder="Ex.: voce@email.com">
+      <div class="hint">Serve para recuperar sua senha e também para entrar. Sem e-mail salvo, a troca de senha é só com a equipe no WhatsApp.</div>
+      <div class="status" id="pfEmailStatus"></div>
       <div class="hint" id="pfFocusText"></div>
       <h2 style="margin-top:26px;">Endereço de entrega <span class="badge gray" id="secAddress">Falta</span></h2>
       <label>Nome de quem recebe</label>
