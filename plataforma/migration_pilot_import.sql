@@ -537,10 +537,10 @@ totals as (
 select
   c.id as creator_id,
   c.name,
-  c.username,
   c.avatar_url,
   coalesce((select max(l.lvl) from levels l where t.total_gmv >= l.threshold), 0) as level,
-  (select name from levels l where l.lvl = coalesce((select max(l2.lvl) from levels l2 where t.total_gmv >= l2.threshold), 0)) as level_name
+  (select name from levels l where l.lvl = coalesce((select max(l2.lvl) from levels l2 where t.total_gmv >= l2.threshold), 0)) as level_name,
+  c.username
 from public.creators c
 join totals t on t.creator_id = c.id
 where c.status = 'ATIVO';
@@ -591,5 +591,4 @@ on conflict (whatsapp) do update set
   sample_status = excluded.sample_status,
   sample_tracking = excluded.sample_tracking,
   sample_ship_date = excluded.sample_ship_date,
-  segment = excluded.segment,
   segment = excluded.segment;
